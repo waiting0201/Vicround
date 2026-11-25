@@ -27,6 +27,9 @@ public sealed record LocationDto
     public decimal? Latitude { get; init; }
     public decimal? Longitude { get; init; }
     public string? MapUrl { get; init; }
+
+    /// <summary>Google 地圖嵌入網址（iframe <c>src</c>）；前台有這個就不用座標組地圖。</summary>
+    public string? MapEmbedUrl { get; init; }
     public string? ImageUrl { get; init; }
     public string? Name { get; init; }
     public string? AddressLine { get; init; }

@@ -452,6 +452,8 @@ export type Location = Translated & {
   latitude: number | null;
   longitude: number | null;
   mapUrl: string | null;
+  /** 客戶提供的 Google 地圖嵌入網址（iframe `src`），API 端已驗過只會是 Google 地圖。 */
+  mapEmbedUrl: string | null;
   imageUrl: string | null;
   name: string | null;
   addressLine: string | null;

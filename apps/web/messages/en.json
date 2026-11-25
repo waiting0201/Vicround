@@ -175,6 +175,7 @@
     "new": "New",
     "emptyDownloads": "Documents are being prepared. Contact us and we will send the current revision.",
     "emptyList": "Nothing published here yet.",
+    "locationMapPlaceholder": "Map placeholder · 1600×800",
     "mapPlaceholder": "Map placeholder · 2400×750",
     "openInMaps": "Open in Maps →"
   },

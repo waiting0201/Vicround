@@ -1926,6 +1926,10 @@ namespace VicRound.Api.Data.Migrations
                         .HasPrecision(9, 6)
                         .HasColumnType("decimal(9,6)");
 
+                    b.Property<string>("MapEmbedUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
                     b.Property<string>("MapUrl")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)");

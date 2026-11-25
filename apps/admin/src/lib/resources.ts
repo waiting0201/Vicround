@@ -1319,6 +1319,17 @@ const locations: ResourceDef = {
       wide: true,
       hint: 'Google 地圖分享連結，要以 https:// 開頭；點「查看地圖」按鈕會直接開這個連結。',
     },
+    {
+      name: 'mapEmbedUrl',
+      label: '嵌入地圖',
+      type: 'textarea',
+      scope: 'base',
+      // 貼進來的是整段 iframe HTML，比存下來的網址長；存檔時伺服器只留 src（上限 2048 字元）。
+      maxLength: 4000,
+      rows: 3,
+      wide: true,
+      hint: '在 Google 地圖按「分享 → 嵌入地圖 → 複製 HTML」，整段貼上即可；要在一張圖標出多個廠區，可用 Google My Maps 的嵌入碼。有填時「關於我們」與「聯絡我們」的地圖會改用這張，沒填則用上面的經緯度標出總部。',
+    },
     { name: 'mediaAssetId', label: '照片', type: 'media', scope: 'base', accept: IMAGE_ACCEPT, image: IMAGE_SPECS.content },
     SORT_FIELD,
   ],

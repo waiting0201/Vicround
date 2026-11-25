@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using VicRound.Api.Common;
 using VicRound.Api.Models.Entities;
 
 namespace VicRound.Api.Data.Configurations;
@@ -50,6 +51,8 @@ public class LocationConfiguration : ContentEntityConfiguration<Location>
         builder.Property(l => l.Latitude).HasPrecision(9, 6);
         builder.Property(l => l.Longitude).HasPrecision(9, 6);
         builder.Property(l => l.MapUrl).HasMaxLength(DbConventions.UrlMaxLength);
+        // Google 的 pb= 嵌入網址動輒四、五百字元，比一般網址長得多。
+        builder.Property(l => l.MapEmbedUrl).HasMaxLength(GoogleMapEmbeds.MaxLength);
 
         builder.HasOne(l => l.MediaAsset)
             .WithMany()

@@ -724,6 +724,8 @@ MilestoneTranslations      Label nvarchar(80) ('01 — Founding'), Title nvarcha
 Locations                  Id, Type tinyint (LocationType), CountryCode char(2),
                            City nvarchar(80), Phone nvarchar(40), Email nvarchar(320) NULL,
                            Latitude/Longitude decimal(9,6) NULL, MapUrl nvarchar(512) NULL,
+                           MapEmbedUrl nvarchar(2048) NULL（Google 地圖／My Maps 嵌入 src，
+                             後台存檔時正規化、只收 google.com/maps/(d/)embed），
                            MediaAssetId int NULL, Status, SortOrder, 三時間戳
 LocationTranslations       Name nvarchar(200), AddressLine nvarchar(400),
                            Note nvarchar(600), OpeningHours nvarchar(200)

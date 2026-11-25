@@ -44,7 +44,7 @@ internal static class CompanyReaders
     {
         var rows = await db.QueryAsync<LocationRow>(
             $"""
-             SELECT e.Type, e.CountryCode, e.City, e.Phone, e.Email, e.Latitude, e.Longitude, e.MapUrl,
+             SELECT e.Type, e.CountryCode, e.City, e.Phone, e.Email, e.Latitude, e.Longitude, e.MapUrl, e.MapEmbedUrl,
                     CASE WHEN m.IsPrivate = 1 THEN NULL ELSE m.Url END AS ImageUrl,
                     {Sql.Coalesce("Name")}, {Sql.Coalesce("AddressLine")},
                     {Sql.Coalesce("Note")}, {Sql.Coalesce("OpeningHours")}, {Sql.HasCulture}
@@ -66,6 +66,8 @@ internal static class CompanyReaders
             Latitude = r.Latitude,
             Longitude = r.Longitude,
             MapUrl = r.MapUrl,
+            // 存檔時已正規化；讀取時再驗一次，萬一有人繞過後台直接寫庫也不會變成任意 iframe。
+            MapEmbedUrl = GoogleMapEmbeds.Parse(r.MapEmbedUrl),
             ImageUrl = r.ImageUrl,
             Name = r.Name,
             AddressLine = r.AddressLine,
@@ -166,7 +168,7 @@ internal static class CompanyReaders
 
     private sealed record LocationRow(
         byte Type, string CountryCode, string City, string? Phone, string? Email,
-        decimal? Latitude, decimal? Longitude, string? MapUrl, string? ImageUrl,
+        decimal? Latitude, decimal? Longitude, string? MapUrl, string? MapEmbedUrl, string? ImageUrl,
         string? Name, string? AddressLine, string? Note, string? OpeningHours, bool HasRequestedCulture);
 
     private sealed record TestimonialRow(

@@ -40,6 +40,13 @@ public class Location : ContentEntity
     public decimal? Longitude { get; set; }
     public string? MapUrl { get; set; }
 
+    /// <summary>
+    /// 客戶從 Google 地圖「分享 → 嵌入地圖」或 My Maps 取得的嵌入網址（iframe 的 <c>src</c>）。
+    /// 只收 Google 地圖的嵌入路徑，存檔前由 <see cref="Common.GoogleMapEmbeds"/> 正規化。
+    /// 有值時前台優先嵌這張圖，沒有才退回用座標組的地圖。
+    /// </summary>
+    public string? MapEmbedUrl { get; set; }
+
     public int? MediaAssetId { get; set; }
     public MediaAsset? MediaAsset { get; set; }
 

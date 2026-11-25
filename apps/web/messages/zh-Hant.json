@@ -175,6 +175,7 @@
     "new": "新",
     "emptyDownloads": "文件整理中。歡迎與我們聯絡，我們會提供目前的版本。",
     "emptyList": "這一區還沒有內容。",
+    "locationMapPlaceholder": "地圖版位 · 1600×800",
     "mapPlaceholder": "地圖版位 · 2400×750",
     "openInMaps": "在地圖中開啟 →"
   },

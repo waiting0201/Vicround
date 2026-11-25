@@ -12,6 +12,7 @@ import {
 } from '@/components/blocks';
 import { CertChip } from '@/components/CertificationDialog';
 import { JsonLd } from '@/components/JsonLd';
+import { LocationMap, pickMapLocation } from '@/components/LocationMap';
 import { PageBanner } from '@/components/PageBanner';
 import { PageCTA } from '@/components/PageCTA';
 import { PageShell } from '@/components/PageShell';
@@ -78,7 +79,10 @@ export default async function AboutPage({ params }: Params) {
           </>
         );
 
-      case 'locationList':
+      case 'locationList': {
+        const locations = block.reference?.locations ?? [];
+        const mappedLocation = pickMapLocation(locations);
+
         return (
           <>
             <BlockHeading block={block} />
@@ -93,7 +97,7 @@ export default async function AboutPage({ params }: Params) {
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {(block.reference?.locations ?? []).map((location) => (
+                {locations.map((location) => (
                   <div key={`${location.city}-${location.type}`} style={{ ...cardStyle, gap: 6 }}>
                     <span
                       style={{
@@ -124,10 +128,20 @@ export default async function AboutPage({ params }: Params) {
                   </div>
                 ))}
               </div>
-              <ImageSlot alt={t('common.mapPlaceholder')} label={t('common.mapPlaceholder')} ratio="2 / 1" />
+              {/* 客戶在後台據點貼的 Google 地圖嵌入碼；沒有時退回 mockup 的 2:1 佔位框 */}
+              {mappedLocation ? (
+                <LocationMap locale={locale} location={mappedLocation} ratio="2 / 1" />
+              ) : (
+                <ImageSlot
+                  alt={t('common.locationMapPlaceholder')}
+                  label={t('common.locationMapPlaceholder')}
+                  ratio="2 / 1"
+                />
+              )}
             </div>
           </>
         );
+      }
 
       case 'certificationList':
         // 永續段落底下那一排是 chip，三個分類則是卡片

@@ -4,7 +4,7 @@ import { BlockHeading, BlockSection, StepCards, cardStyle, sectionTitleStyle } f
 import { ContactForm } from '@/components/ContactForm';
 import { Icon } from '@/components/Icon';
 import { JsonLd } from '@/components/JsonLd';
-import { LocationMap } from '@/components/LocationMap';
+import { LocationMap, pickMapLocation } from '@/components/LocationMap';
 import { PageBanner } from '@/components/PageBanner';
 import { PageShell } from '@/components/PageShell';
 import { Container, ImageSlot } from '@/components/sections';
@@ -57,12 +57,8 @@ export default async function ContactPage({ params }: Params) {
 
   const locationList = locations?.reference?.locations ?? [];
   const headquarters = locationList.find((l) => l.type === 'headquarters');
-
-  // 地圖只放總部（其餘據點的座標多半還沒填）；總部沒座標就找第一個有座標的據點。
-  const mappedLocation =
-    headquarters?.latitude != null && headquarters.longitude != null
-      ? headquarters
-      : locationList.find((l) => l.latitude != null && l.longitude != null);
+  // 規則與 About 同一支：客戶貼的嵌入碼優先，其次總部座標（見 LocationMap）。
+  const mappedLocation = pickMapLocation(locationList);
 
   return (
     <>
@@ -229,7 +225,7 @@ export default async function ContactPage({ params }: Params) {
             <BlockHeading block={locations} />
 
             <div style={{ marginTop: 32 }}>
-              {/* 地圖釘在總部；沒有座標時退回佔位框（見 LocationMap） */}
+              {/* 嵌入碼或座標都沒有時退回佔位框（見 LocationMap） */}
               {mappedLocation ? (
                 <LocationMap locale={locale} location={mappedLocation} ratio="16 / 5" />
               ) : (

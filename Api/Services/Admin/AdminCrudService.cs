@@ -127,6 +127,7 @@ public sealed class AdminCrudService(
 
             AdminMapper.Apply(instance, entity, body);
             ApplyIdentityRules(instance, body, isNew: true);
+            ApplyLocationRules(instance);
 
             db.Add(instance);
             await db.SaveChangesAsync(ct);
@@ -166,6 +167,7 @@ public sealed class AdminCrudService(
 
             AdminMapper.Apply(instance, entity, baseBody);
             ApplyIdentityRules(instance, baseBody, isNew: false);
+            ApplyLocationRules(instance);
             await db.SaveChangesAsync(ct);
 
             await SaveLinksAndChildrenAsync(resource, key, body, ct);
@@ -442,6 +444,18 @@ public sealed class AdminCrudService(
         else if (isNew)
         {
             throw AppException.BadRequest(ErrorCodes.ValidationRequired, "新帳號必須設定密碼。");
+        }
+    }
+
+    /// <summary>
+    /// 據點的地圖嵌入碼：編輯者貼的是整段 iframe HTML，存進去的只留 Google 地圖的 <c>src</c>，
+    /// 其他網址一律擋下（見 <see cref="GoogleMapEmbeds"/>）。
+    /// </summary>
+    private static void ApplyLocationRules(object instance)
+    {
+        if (instance is Location location)
+        {
+            location.MapEmbedUrl = GoogleMapEmbeds.Require(location.MapEmbedUrl);
         }
     }
 
