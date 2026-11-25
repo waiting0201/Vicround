@@ -703,6 +703,30 @@ textarea.vr-input {
   color: var(--page-muted);
 }
 
+/* 後台編輯器存檔時會把只有一段的清單項目／儲存格拆掉那層 <p>；多段的仍會留著，
+   這裡讓它們沿用 li／td 的字級與顏色，而不是吃到上面 .vr-prose p 的內文字級。 */
+.vr-prose :is(li, th, td) > p {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.vr-prose :is(li, th, td) > p + p {
+  margin-top: 0.5em;
+}
+
+.vr-prose ol {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vr-prose h3 {
+  font: 500 1.1875rem/1.4 'Geologica', 'GenYoGothic TW', sans-serif;
+  color: var(--page-fg);
+}
+
 .vr-prose dl {
   display: flex;
   flex-direction: column;

@@ -180,3 +180,53 @@ body {
     40px 40px;
   background-color: var(--surface-sunken);
 }
+
+/* ============================================================================
+ * 富文字編輯器（components/RichTextEditor.tsx）的編輯區。
+ *
+ * Tailwind 的 preflight 把標題、清單、表格的樣式都歸零了，這裡加回「看得出結構」
+ * 的最小樣式。刻意不複製前台 `.vr-prose` 的深色視覺：後台是淺色、資料密度優先，
+ * 編輯者要的是分得清 H2／H3、清單、引言、表格，而不是預覽前台。
+ * ========================================================================== */
+.rte-content {
+  min-height: 14rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.875rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--fg-1);
+  outline: none;
+}
+
+.rte-content > * + * { margin-top: 0.75em; }
+.rte-content h2 { font-size: 1.3rem; font-weight: 600; line-height: 1.35; margin-top: 1.4em; }
+.rte-content h3 { font-size: 1.075rem; font-weight: 600; line-height: 1.4; margin-top: 1.2em; }
+.rte-content > :first-child { margin-top: 0; }
+.rte-content ul { list-style: disc; padding-left: 1.5rem; }
+.rte-content ol { list-style: decimal; padding-left: 1.5rem; }
+.rte-content li > p { margin: 0; }
+.rte-content a { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+.rte-content blockquote {
+  border-left: 3px solid var(--brand);
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: var(--fg-2);
+}
+.rte-content img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
+.rte-content img.ProseMirror-selectednode { outline: 2px solid var(--brand); }
+.rte-content table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.875rem; }
+.rte-content th,
+.rte-content td { border: 1px solid var(--border-1); padding: 0.4rem 0.6rem; vertical-align: top; }
+.rte-content th { background: var(--surface-card-alt); font-weight: 600; text-align: left; }
+.rte-content th > p,
+.rte-content td > p { margin: 0; }
+.rte-content .selectedCell { background: var(--brand-soft); }
+
+/* Placeholder（@tiptap/extensions）：只在整份是空的時候顯示 */
+.rte-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--fg-3);
+}

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { lazy, Suspense, useId, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Badge,
@@ -25,6 +25,10 @@ import { keys, useItem, useList } from '@/lib/queries';
 import { resourceOf, type FieldDef } from '@/lib/resources';
 import { formatBytes, isValidSlug, rowTitle, toSlug } from '@/lib/format';
 import { describeImageSpec, prepareImage } from '@/lib/image';
+
+// TipTap 連同 ProseMirror 有數百 KB，只有編輯頁的 HTML 欄位用得到——拆成獨立 chunk，
+// 清單頁與登入頁不必先下載它。
+const RichTextEditor = lazy(() => import('./RichTextEditor'));
 
 /**
  * 把一條欄位定義（`lib/resources.ts` 的 `FieldDef`）畫成一個輸入控制項。
@@ -78,9 +82,6 @@ function buildHint(field: FieldDef, text: string): string | undefined {
   if (field.image) {
     return [field.hint, describeImageSpec(field.image)].filter(Boolean).join(' ');
   }
-  if (field.type === 'html' && !field.hint) {
-    return '直接輸入 HTML；所見即所得編輯器尚未接上。';
-  }
   if (field.type === 'json' && !field.hint) {
     return '進階設定，用大括號包起來的格式（JSON）填寫；不確定怎麼寫的話請先洽工程團隊，格式錯了會存不進去。';
   }
@@ -102,19 +103,31 @@ type ControlArgs = {
 function renderControl({ id, field, value, text, onChange, error, readOnly, values, onFieldChange }: ControlArgs) {
   switch (field.type) {
     case 'textarea':
-    case 'html':
       return (
         <Textarea
           id={id}
           value={text}
-          rows={field.rows ?? (field.type === 'html' ? 8 : 3)}
+          rows={field.rows ?? 3}
           maxLength={field.maxLength}
           placeholder={field.placeholder}
           disabled={readOnly}
           error={error}
           onChange={(event) => onChange(event.target.value)}
-          className={field.type === 'html' ? 'font-mono text-xs' : undefined}
         />
+      );
+
+    case 'html':
+      return (
+        <Suspense fallback={<Textarea id={id} value={text} rows={8} disabled readOnly className="font-mono text-xs" />}>
+          <RichTextEditor
+            id={id}
+            value={text}
+            onChange={onChange}
+            disabled={readOnly}
+            error={error}
+            placeholder={field.placeholder}
+          />
+        </Suspense>
       );
 
     case 'json':

@@ -544,8 +544,12 @@ Admin API 也沒有 `navigation` 單元。資料仍在 `NavigationItems`（由 `
 
 **尚未涵蓋、留給實作階段的元件**（不在本次交付範圍，但畫面會用到）：
 
-- **富文字編輯器**：目前一律用 `Textarea` 暫代（見各元件檔頭註解），TipTap 之後
-  接上時直接替換掉用 `Textarea` 的欄位即可，`Field` 外層包裝不用動。
+- ~~**富文字編輯器**~~：已接上（2026-11-25）。`type: 'html'` 的欄位一律用
+  `components/RichTextEditor.tsx`（TipTap，lazy 載入成獨立 chunk），工具列只放前台
+  `.vr-prose` 有樣式的元素（H2／H3、粗斜體、連結、清單、引言、圖片、表格），另有「HTML 原始碼」
+  模式。內容含編輯器保不住的結構（`section`、`aside.callout`、`figure`、`dl`、`div`…）時
+  自動改用原始碼模式，要切回視覺模式得再按一次寫明「會移除」的按鈕。存檔前的整理
+  （清單／儲存格不包 `<p>`、表格標題列回 `thead`、h2 自動補錨點 id）在 `lib/rich-html.ts`。
 - ~~**媒體選擇器**~~：已不需要。編輯頁的圖片欄位改成**直接上傳**
   （`MediaControl`，多檔用 `MediaListControl`），不再有「從既有檔案裡挑一張」
   這個動作，也就不需要媒體選擇彈窗。上傳容器由欄位定義的 `container` 決定
@@ -796,8 +800,7 @@ export function ProductsList() {
    `icon: IconName`，見 2.4。
 3. **媒體選擇器、搜尋型多選、Reference block 參數表單**（見第 6 節「尚未涵蓋」）
    ——這三個是複合元件，需要先確定資料層（`queries`/API 回傳形狀）才能定介面。
-4. **富文字編輯器換裝時機**——`Textarea` 暫代方案何時換 TipTap，換裝時哪些欄位
-   優先（Article Body 使用頻率最高，建議優先）。
+4. ~~**富文字編輯器換裝時機**~~——已解決：所有 `html` 欄位一次換成 TipTap（見第 6 節）。
 5. **拖曳排序是否要在之後補上**——目前是上移／下移按鈕，`grip-vertical` 圖示
    已預留但未使用。
 6. 目前 `apps/admin/src/lib/` 有另一路並行進行的資料層工作（`api.ts` 的 CRUD
