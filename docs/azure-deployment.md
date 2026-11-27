@@ -144,6 +144,22 @@ Communication Services 的 SDK，是因為 ACS Email 本身就提供 SMTP relay�
 | `Mail:From` / `Mail:FromName` | 寄件位址與顯示名稱（預設 `VicRound`） |
 | `Mail:UseStartTls` | 預設 `true`，設 `false` 才關掉 |
 
+**正式環境用 Brevo 的 SMTP relay**（2026-11-27 決定）：
+
+> Azure App Settings 的名稱**不能有冒號**：在 Portal／`az` 一律寫成雙底線（`Mail__Host`、
+> `Site__BaseUrl`），.NET 設定系統會自動把 `__` 對應回 `Mail:Host`。下表左欄就是要填進 Azure 的名稱。
+
+| Azure 設定名稱 | 值 |
+| --- | --- |
+| `Mail__Host` | `smtp-relay.brevo.com` |
+| `Mail__Port` | `587`（**不能用 465**：`System.Net.Mail.SmtpClient` 只支援 STARTTLS，不支援隱式 TLS；587 被擋時改 `2525`） |
+| `Mail__UseStartTls` | `true` |
+| `Mail__User` | Brevo 後台「SMTP & API → SMTP」頁顯示的 **SMTP login**（形如 `xxxxxx@smtp-brevo.com`），**不是**登入 Brevo 的帳號 |
+| `Mail__Password` | 同一頁產生的 **SMTP key**（不是 API key），放 Key Vault |
+| `Mail__FromName` | 寄件人顯示名稱（預設 `VicRound`） |
+| `Site__BaseUrl` | 正式網域（例：`https://<正式網域>`），信裡的連結靠它 |
+| `Mail__From` | 已在 Brevo 驗證過網域的位址；寄件網域要先在 Brevo 完成 SPF／DKIM／DMARC，否則會進垃圾信匣 |
+
 另外需要 **`Site:BaseUrl`**（`SiteSettings` 的 `site.baseUrl` 若有值會優先，但站台設定
 已不開放後台編輯，2026-10-23）：信裡的連結是絕對網址，沒有它就**不寄**並把連結寫進
 遙測——寧可不寄，也不要寄出一封連結是壞的信。
