@@ -1,6 +1,19 @@
 import { lazy, Suspense, useId, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
+import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
   Badge,
   Button,
   Checkbox,
@@ -49,7 +62,7 @@ export type FieldControlProps = {
   disabled?: boolean;
   /** 同一筆表單的其他欄位值。`media` 欄位用它決定上傳容器（下載項目看存取層級）。 */
   values?: Record<string, unknown>;
-  /** 改同一筆表單的**另一個**欄位。目前只有帶 `heroField` 的 `mediaList` 用：點星號會寫主視覺欄位。 */
+  /** 改同一筆表單的**另一個**欄位。目前只有帶 `heroField` 的 `mediaList` 用：清單第一格會寫進主視覺欄位。 */
   onFieldChange?: (name: string, value: unknown) => void;
 };
 
@@ -502,9 +515,13 @@ function MediaControl({
  * 多檔案欄位（產品圖庫）。
  *
  * <p>
- * 與 `MediaControl` 同一個原則：直接選，存檔時才上傳。可一次選多個檔案，
- * 順序就是選取的順序，要換順序就移除再選一次——圖庫通常只有幾張，為它做拖曳排序
- * 不划算。值是 MediaAsset id 與 `PendingMedia` 混在一起的陣列。
+ * 與 `MediaControl` 同一個原則：直接選，存檔時才上傳。可一次選多個檔案，新選的接在最後；
+ * 縮圖可以拖曳排序（滑鼠、觸控、鍵盤都行），清單的順序就是存進 `SortOrder` 的順序。
+ * 值是 MediaAsset id 與 `PendingMedia` 混在一起的陣列。
+ * </p>
+ * <p>
+ * 有主視覺欄位（`heroField`）時，**第一格就是主視覺**：拖到第一格就換主視覺，刪掉第一格就由下一張遞補。
+ * 不另外放「設為主視覺」的按鈕——編輯者看到的順序就是產品頁的順序，只有一條規則要記。
  * </p>
  */
 function MediaListControl({
@@ -526,17 +543,25 @@ function MediaListControl({
 
   const stored = Array.isArray(value) ? (value as unknown[]) : [];
 
-  // 有主視覺欄位時，主視覺就是清單裡的其中一張。舊資料的主視覺可能沒放進圖庫——
-  // 畫面上照樣把它排在清單裡，編輯者一動清單（加、刪、換主視覺）就會一併寫回圖庫。
+  // 主視覺一律排第一格。舊資料的主視覺可能不在圖庫裡、或是用星號選了後面某一張——
+  // 畫面上照樣把它排到第一格，編輯者一動清單（加、刪、拖曳）就會一併寫回圖庫。
   const heroField = field.heroField && onFieldChange ? field.heroField : undefined;
   const heroValue = heroField ? values?.[heroField] : undefined;
   const hero = isPendingMedia(heroValue) || (typeof heroValue === 'string' && heroValue) ? heroValue : null;
-  const entries = hero !== null && !stored.includes(hero) ? [hero, ...stored] : stored;
+  const entries = dedupe(hero !== null ? [hero, ...stored.filter((entry) => entry !== hero)] : stored);
 
   const [processing, setProcessing] = useState(false);
 
-  function setHero(entry: unknown) {
-    if (heroField) onFieldChange?.(heroField, entry ?? null);
+  const sensors = useSensors(
+    // 移動 5px 才算開始拖曳，單純點一下縮圖不會被吃掉。
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  /** 寫回清單；有主視覺欄位時順手把第一格寫進主視覺。 */
+  function commit(next: unknown[]) {
+    onChange(next);
+    if (heroField && (next[0] ?? null) !== hero) onFieldChange?.(heroField, next[0] ?? null);
   }
 
   async function pick(files: FileList | null) {
@@ -550,9 +575,7 @@ function MediaListControl({
         const prepared = field.image ? await prepareImage(file, field.image) : { file };
         added.push(createPendingMedia(prepared.file, field.container, prepared.originalSize));
       }
-      onChange([...entries, ...added]);
-      // 還沒有主視覺時直接用第一張——多數產品只有一張圖，不該要求編輯者多點一下。
-      if (heroField && hero === null) setHero(entries[0] ?? added[0]);
+      commit([...entries, ...added]);
     } finally {
       setProcessing(false);
     }
@@ -561,22 +584,22 @@ function MediaListControl({
   function addYouTube(mediaId: string) {
     // 同一支影片已經在清單裡（後端對同一支影片回同一筆）就不重複加。
     if (entries.includes(mediaId)) return;
-    onChange([...entries, mediaId]);
-    if (heroField && hero === null) setHero(entries[0] ?? mediaId);
-  }
-
-  function chooseHero(entry: unknown) {
-    // 舊資料的主視覺只是排在畫面上、還不在圖庫裡：換掉它之前先寫回圖庫，否則那張圖就從產品上消失了。
-    if (entries !== stored) onChange(entries);
-    setHero(entry);
+    commit([...entries, mediaId]);
   }
 
   function remove(entry: unknown) {
     releasePendingMedia(entry);
-    const rest = entries.filter((item) => item !== entry);
-    onChange(rest);
-    // 刪掉的是主視覺就改用剩下的第一張；一張都不剩才清空。
-    if (heroField && entry === hero) setHero(rest[0] ?? null);
+    commit(entries.filter((item) => item !== entry));
+  }
+
+  const ids = entries.map(entryKey);
+
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    const from = ids.indexOf(String(active.id));
+    const to = ids.indexOf(String(over.id));
+    if (from < 0 || to < 0) return;
+    commit(arrayMove(entries, from, to));
   }
 
   return (
@@ -592,18 +615,28 @@ function MediaListControl({
       />
 
       {entries.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
-          {entries.map((entry, index) => (
-            <MediaListItem
-              key={isPendingMedia(entry) ? entry.previewUrl : String(entry) + index}
-              entry={entry}
-              readOnly={readOnly}
-              onRemove={() => remove(entry)}
-              isHero={heroField ? entry === hero : undefined}
-              onSetHero={heroField ? () => chooseHero(entry) : undefined}
-            />
-          ))}
-        </ul>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+          accessibility={{ announcements: dragAnnouncements(ids), screenReaderInstructions: DRAG_INSTRUCTIONS }}
+        >
+          <SortableContext items={ids} strategy={rectSortingStrategy} disabled={readOnly}>
+            <ul className="flex flex-wrap gap-2">
+              {entries.map((entry, index) => (
+                <MediaListItem
+                  key={ids[index]}
+                  id={ids[index]}
+                  entry={entry}
+                  readOnly={readOnly}
+                  sortable={entries.length > 1}
+                  onRemove={() => remove(entry)}
+                  isHero={heroField ? index === 0 : undefined}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -620,6 +653,7 @@ function MediaListControl({
         {!processing && entries.length > 0 && (
           <span className="text-xs text-[var(--fg-3)]">
             {entries.length} 個檔案
+            {entries.length > 1 && !readOnly && '・拖曳縮圖可調整順序'}
             {entries.some((entry) => isPendingMedia(entry) && !entry.uploadedId) && '・新選的儲存時上傳'}
           </span>
         )}
@@ -628,69 +662,99 @@ function MediaListControl({
   );
 }
 
+/** 拖曳排序要的穩定 key：新選的用本機預覽網址，既有的用 MediaAsset id。 */
+function entryKey(entry: unknown): string {
+  return isPendingMedia(entry) ? entry.previewUrl : `id:${String(entry)}`;
+}
+
+/** 同一筆出現兩次（舊資料）就只留第一次——拖曳排序的 key 必須唯一。 */
+function dedupe(entries: unknown[]): unknown[] {
+  const seen = new Set<string>();
+  return entries.filter((entry) => {
+    const key = entryKey(entry);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+const DRAG_INSTRUCTIONS = {
+  draggable: '按空白鍵或 Enter 拿起，方向鍵移動，再按一次空白鍵放下；按 Esc 取消。第一格是主視覺。',
+};
+
+/** 螢幕報讀的拖曳提示；dnd-kit 預設是英文。 */
+function dragAnnouncements(ids: string[]) {
+  const position = (id: string | number) => ids.indexOf(String(id)) + 1;
+  return {
+    onDragStart: ({ active }: DragStartEvent) => `拿起第 ${position(active.id)} 張。`,
+    onDragOver: ({ over }: DragOverEvent) => (over ? `移到第 ${position(over.id)} 格。` : '目前不在清單上。'),
+    onDragEnd: ({ over }: DragEndEvent) => (over ? `放在第 ${position(over.id)} 格。` : '已放下，順序不變。'),
+    onDragCancel: () => '已取消，順序不變。',
+  };
+}
+
 /**
  * 圖庫裡的一張。既有的只有 id，縮圖要去把網址讀回來，所以獨立成一個元件各自查詢；
  * 剛選的（`PendingMedia`）直接用本機預覽，虛線框標示「還沒上傳」。
- * 有主視覺欄位時（`isHero` 不是 undefined），左上角多一顆星號：實心＝主視覺，空心＝點了設為主視覺。
+ * 拖曳把手是縮圖本身（不是整個 `li`），右上角的移除鈕才不會被當成拖曳起點。
+ * 有主視覺欄位時（`isHero` 不是 undefined），第一格加外框與「主視覺」標籤。
  */
 function MediaListItem({
+  id,
   entry,
   onRemove,
   readOnly,
+  sortable,
   isHero,
-  onSetHero,
 }: {
+  id: string;
   entry: unknown;
   onRemove: () => void;
   readOnly?: boolean;
+  sortable: boolean;
   isHero?: boolean;
-  onSetHero?: () => void;
 }) {
   const pending = isPendingMedia(entry) ? entry : null;
-  const id = !pending && typeof entry === 'string' ? entry : undefined;
-  const { data } = useItem('media', id);
+  const assetId = !pending && typeof entry === 'string' ? entry : undefined;
+  const { data } = useItem('media', assetId);
   const url = pending ? pending.previewUrl : typeof data?.url === 'string' ? data.url : undefined;
-  const fileName = pending ? pending.file.name : typeof data?.fileName === 'string' ? data.fileName : (id ?? '');
+  const fileName = pending ? pending.file.name : typeof data?.fileName === 'string' ? data.fileName : (assetId ?? '');
   const isYouTube = !pending && String(data?.type ?? '') === 'youTube';
 
+  const canDrag = sortable && !readOnly;
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled: !canDrag });
+
   return (
-    <li className="relative">
+    <li
+      ref={setNodeRef}
+      className={cx('relative', isDragging && 'z-10')}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+    >
       <span
+        {...(canDrag ? { ...attributes, ...listeners } : {})}
+        aria-label={canDrag ? `${fileName}${isHero ? '（主視覺）' : ''}，可拖曳調整順序` : undefined}
         className={cx(
-          'relative flex h-16 w-16 items-center justify-center overflow-hidden',
+          'relative flex h-16 w-16 items-center justify-center overflow-hidden touch-none',
           'rounded-[var(--radius-sm)] border border-[var(--border-1)] bg-[var(--surface-card-alt)]',
           pending && !pending.uploadedId && 'border-dashed',
           isHero && 'ring-2 ring-[var(--brand)]',
+          canDrag && 'cursor-grab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]',
+          isDragging && 'cursor-grabbing opacity-80 shadow-lg',
         )}
         title={pending && !pending.uploadedId ? `${fileName}（儲存時上傳）` : fileName}
       >
         {url ? (
-          <img src={url} alt="" className="h-full w-full object-cover" />
+          <img src={url} alt="" draggable={false} className="h-full w-full object-cover" />
         ) : (
           <Icon name="image" size={18} className="text-[var(--fg-3)]" />
         )}
         {isYouTube && <YouTubeBadge />}
+        {isHero && (
+          <span className="absolute inset-x-0 bottom-0 bg-[var(--brand)] py-px text-center text-[10px] leading-tight text-white">
+            主視覺
+          </span>
+        )}
       </span>
-      {isHero !== undefined && (
-        <button
-          type="button"
-          onClick={isHero ? undefined : onSetHero}
-          disabled={readOnly || isHero}
-          aria-pressed={isHero}
-          aria-label={isHero ? `${fileName} 是主視覺` : `把 ${fileName} 設為主視覺`}
-          title={isHero ? '主視覺' : '設為主視覺'}
-          className={cx(
-            'absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full',
-            'border border-[var(--border-1)] bg-[var(--surface-card)]',
-            isHero
-              ? 'text-[var(--brand)]'
-              : 'text-[var(--fg-3)] hover:bg-[var(--surface-card-alt)] hover:text-[var(--fg-1)]',
-            !isHero && readOnly && 'hidden',
-          )}
-        >
-          <Icon name="star" size={11} fill={isHero ? 'currentColor' : 'none'} />
-        </button>
-      )}
       {!readOnly && (
         <button
           type="button"

@@ -96,7 +96,7 @@ export type FieldDef = {
   /** 圖片欄位的版位規格：欄位下方顯示建議尺寸，選檔時也用它的寬度當縮圖上限。 */
   image?: ImageSpec;
   /**
-   * `mediaList` 專用：同一筆資料裡存「主視覺」的欄位名。給了就讓編輯者從清單裡點一張當主視覺，
+   * `mediaList` 專用：同一筆資料裡存「主視覺」的欄位名。給了就以清單第一格當主視覺（拖曳換順序就換主視覺），
    * 而不是另外再傳一次同一張圖——兩個欄位各傳各的，結果就是同一張圖在媒體庫裡兩份、產品頁出現兩次。
    */
   heroField?: string;
@@ -507,7 +507,7 @@ const products: ResourceDef = {
       image: IMAGE_SPECS.product,
       heroField: 'heroMediaAssetId',
       youtube: true,
-      hint: '可以一次選好幾張，也可以貼 YouTube 連結加入影片。點星號設為主視覺（產品頁第一格），第一次上傳時自動用第一張。主視覺是影片時，分享到社群的預覽圖會改用第一張圖片。',
+      hint: '可以一次選好幾張，也可以貼 YouTube 連結加入影片。拖曳縮圖調整順序，第一格就是主視覺，產品頁照這個順序排。主視覺是影片時，分享到社群的預覽圖會改用第一張圖片。',
     },
     {
       name: 'solutionIds',
