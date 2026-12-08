@@ -144,27 +144,35 @@ pnpm install
 pnpm dev                                     # 前台 apps/web（Next.js）
 pnpm dev:admin                               # 後台 apps/admin（Vite SPA）
 pnpm build                                   # 先 build admin 進 apps/web/public/admin，再 build web
-pnpm lint
+pnpm lint                                    # ⚠️ 本機目前跑不起來（eslint-config-next 模組解析），暫用
+                                             #    npx tsc --noEmit -p apps/web 做型別檢查
 pnpm sync:tokens                             # 從 mockup 同步設計 token 進兩個 app
 
 node scripts/check-content-language.mjs      # 擋輸入法誤植與英文欄位混入中文
 node scripts/check-admin-links.mjs           # 後台的關聯欄位都要在 AdminResources.cs 有登記
 ```
 
-## 前台頁面現況（2026-09-12）
+## 前台頁面現況（2026-12-08）
 
 **客戶確認稿的 25 個頁面已全數實作**（版型、色彩、字級、間距逐項對照
-`mockup/Rounded Design/`），對應 `apps/web` 的 19 條路由檔。另有 **12 條功能頁**路由——
+`mockup/Rounded Design/`），對應 `apps/web` 的 19 條路由檔。另有 **14 條功能頁**路由——
 確認稿沒有這幾頁，所以版型沿用既有語彙（會員專區走殼層的 Tailwind、其餘走內頁的
 Container／卡片），不自創第二套視覺：
 
 - `/{locale}/products/{category}/{slug}` 產品詳情 —— 接 `GET /v1/products/{slug}`
+- `/{locale}/insights`｜`/{locale}/blog` 洞察與技術文章列表（`ArticleIndex`）—— 接
+  `GET /v1/articles?type=`；文章內頁麵包屑經過對應列表頁
 - `/{locale}/search?q=` 站內搜尋 —— 接 `GET /v1/search`，原生 GET form，`noindex`
 - `/{locale}/member/forgot`｜`/member/verify?token=`｜`/member/reset?token=` 信件流程三頁
   —— **網址與 `EmailMemberNotifier` 組出的連結一致**，改一邊就要改另一邊
 - `/{locale}/account/**`（7 條，含變更密碼與新增樣品申請）會員專區 —— 接 Account API，
   **資料一律在瀏覽器端取**（`no-store` + 會員 JWT，不得進 Data Cache）。例外是新增樣品申請
   的產品選單：那是公開內容，在伺服器端用 `/v1/products` 取好再傳下去
+
+**文章內文的目錄錨點由前台補**（2026-12-08）：後台 TipTap 產出的是裸 `<h2>`，
+`components/ArticleBody.tsx` 的 `withHeadingIds` 在渲染時補 `id`，內文與 `tableOfContents`
+共用同一支，兩邊錨點必然一致。**不要要求編輯者手填錨點，也不要在寫入端另補一套**；
+已自帶 `h2 id`／`section id` 的內文（隱私權條文）原樣不動。
 
 **寄信管道已接上**（2026-09-12）：`SmtpEmailSender`（SMTP，一套涵蓋 ACS relay／SendGrid／
 M365／自架主機）+ 三個 notifier —— `EmailMemberNotifier`（驗證、重設密碼、審核結果）、
