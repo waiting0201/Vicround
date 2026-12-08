@@ -368,6 +368,7 @@ public sealed class BootstrapSeeder(
         {
             if (occupied.Contains(group.Key))
             {
+                added += await FillMissingAnchorChildrenAsync(group, pages, categories, solutions, cancellationToken);
                 continue;
             }
 
@@ -380,6 +381,63 @@ public sealed class BootstrapSeeder(
         if (added > 0)
         {
             await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return added;
+    }
+
+    /// <summary>
+    /// 已經建好的選單也要能收到「新加的錨點子項」（例如 Technologies 的 #articles）。
+    /// 導覽不做後台（2026-10-23 決定），內容只由這份 seed 決定，因此補缺是安全的：
+    /// 只看「指向某個 Page 的一級項目」底下的 Anchor 子項，以 Url 為自然鍵，
+    /// 缺的才補、排在最後；既有的列一律不動。
+    /// </summary>
+    private async Task<int> FillMissingAnchorChildrenAsync(
+        IEnumerable<NavSeed> seeds,
+        IReadOnlyDictionary<string, int> pages,
+        IReadOnlyDictionary<string, int> categories,
+        IReadOnlyDictionary<string, int> solutions,
+        CancellationToken cancellationToken)
+    {
+        var added = 0;
+
+        foreach (var seed in seeds)
+        {
+            if (seed.RefPageSlug is null || !pages.TryGetValue(seed.RefPageSlug, out var pageId))
+            {
+                continue;
+            }
+
+            var anchors = (seed.Children ?? [])
+                .Where(c => c.LinkType == LinkTargetType.Anchor && c.Url is not null)
+                .ToList();
+            if (anchors.Count == 0)
+            {
+                continue;
+            }
+
+            var parent = await db.NavigationItems
+                .AsTracking()
+                .Include(n => n.Children)
+                .FirstOrDefaultAsync(
+                    n => n.Location == seed.Location && n.ParentId == null && n.RefPageId == pageId,
+                    cancellationToken);
+            if (parent is null)
+            {
+                continue;
+            }
+
+            var existingUrls = parent.Children
+                .Where(c => c.Url is not null)
+                .Select(c => c.Url!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var sortOrder = parent.Children.Count == 0 ? 0 : parent.Children.Max(c => c.SortOrder) + 1;
+
+            foreach (var child in anchors.Where(c => !existingUrls.Contains(c.Url!)))
+            {
+                var item = BuildNavigationItem(child, sortOrder++, pages, categories, solutions, ref added);
+                parent.Children.Add(item);
+            }
         }
 
         return added;

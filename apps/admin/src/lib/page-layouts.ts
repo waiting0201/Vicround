@@ -355,6 +355,11 @@ export const PAGE_LAYOUTS: Record<string, PageLayout> = {
       note: '下方卡片來自「認證」。',
       fields: { ...HEADING, body: { label: '內文', hint: '標題下方、認證卡片上方的一段文字。' } },
     },
+    articles: {
+      name: '技術文章',
+      note: '文章來自「文章」，類型選「技術文章」並發布就會出現在這裡（最新幾篇）。還沒有技術文章時整區不顯示。',
+      fields: { ...HEADING, ctaLabel: { label: '卡片連結文字', hint: '每張文章卡片底部的連結文字。' } },
+    },
   }),
 };
 

@@ -83,6 +83,10 @@
       "compliance": {
         "label": "產品法規符合",
         "note": "RoHS、REACH、IEC 與客戶規範"
+      },
+      "articles": {
+        "label": "技術文章",
+        "note": "製程與材料技術筆記"
       }
     },
     "resources": {

@@ -109,7 +109,9 @@ public static class RevalidationTags
                 break;
 
             case "articles":
-                tags.AddRange(["articles", "sitemap"]);
+                // 資源中心與技術與製程頁的文章清單是頁面的 ArticleList reference block，
+                // 跟著 `page:*` 快取；只送 `articles` 的話，發布新文章後這兩頁不會更新。
+                tags.AddRange(["articles", "sitemap", "page:resources", "page:technologies"]);
                 if (slug is not null) tags.Add($"article:{slug}");
                 break;
 

@@ -83,6 +83,10 @@
       "compliance": {
         "label": "Product Compliance",
         "note": "RoHS, REACH, IEC and OEM protocols"
+      },
+      "articles": {
+        "label": "Technical Articles",
+        "note": "Process and material know-how"
       }
     },
     "resources": {

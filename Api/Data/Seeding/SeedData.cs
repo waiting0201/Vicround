@@ -194,6 +194,7 @@ internal static class SeedData
                 new(NavigationLocation.Header, LinkTargetType.Anchor, new Text("Core Processes", "核心製程"), new Text("Coating, laminating, die-cutting, QC", "塗佈、貼合、模切、品管"), Url: "/technologies#core-processes"),
                 new(NavigationLocation.Header, LinkTargetType.Anchor, new Text("R&D / Material Innovation", "研發與材料創新"), new Text("Formulation through pilot line", "從配方到試產線"), Url: "/technologies#innovation"),
                 new(NavigationLocation.Header, LinkTargetType.Anchor, new Text("Product Compliance", "產品法規符合"), new Text("RoHS, REACH, IEC and OEM protocols", "RoHS、REACH、IEC 與客戶規範"), Url: "/technologies#compliance"),
+                new(NavigationLocation.Header, LinkTargetType.Anchor, new Text("Technical Articles", "技術文章"), new Text("Process and material know-how", "製程與材料技術筆記"), Url: "/technologies#articles"),
             ]),
         new(NavigationLocation.Header, LinkTargetType.EntityRef, new Text("About Us", "關於我們"), RefPageSlug: "about"),
         new(NavigationLocation.Header, LinkTargetType.EntityRef, new Text("Resources", "資源中心"),

@@ -226,7 +226,7 @@ privacy  member  sitemap.xml  robots.txt  en  zh-Hant
 | `product-optical-film.dc.html`<br>`product-textile-foam.dc.html`<br>`product-acoustic.dc.html` | [02](#02-產品目錄) Categories + Products + SpecificationRows；How it is made → [04](#04-技術與製程) ProcessFlows(Kind=Manufacturing) |
 | `solutions.dc.html` | [09](#09-頁面與版塊) Pages(`solutions`) + [03](#03-產業解決方案) |
 | `solution-consumer-electronics.dc.html`<br>`solution-automotive.dc.html`<br>`solution-healthcare.dc.html`<br>`solution-renewable-energy.dc.html`<br>`solution-acoustic.dc.html`<br>`solution-e-paper.dc.html`<br>`solution-sports-glasses.dc.html` | [03](#03-產業解決方案) Solutions（7 列）+ `ContentBlocks(OwnerSolutionId)` + `SpecificationRows(OwnerSolutionId)` |
-| `technologies.dc.html` | [04](#04-技術與製程) ProcessFlows；Product Compliance → [07](#07-永續與認證) Certifications；品管四標籤與 R&D 三卡 → ContentBlocks |
+| `technologies.dc.html` | [04](#04-技術與製程) ProcessFlows；Product Compliance → [07](#07-永續與認證) Certifications；品管四標籤與 R&D 三卡 → ContentBlocks；技術文章（確認稿外，2026-12-08 加）→ `ArticleList` block 取 `TechnicalArticle` |
 | `about-us.dc.html` | [08](#08-合作夥伴與公司資訊) Milestones + Locations；認證卡 → [07](#07-永續與認證)；願景與核心價值 → ContentBlocks |
 | `sustainability.dc.html` | [09](#09-頁面與版塊) Pages + ContentBlocks（`#esg` / `#carbon` / `#eudr`）+ [07](#07-永續與認證) |
 | `partnership.dc.html` | [04](#04-技術與製程) ProcessFlows(Kind=OemOdm) + [08](#08-合作夥伴與公司資訊) Testimonials + ContentBlocks |

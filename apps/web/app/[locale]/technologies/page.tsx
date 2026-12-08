@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
-import { BlockHeading, BlockSection, FeatureGridBlock, MediaSlot, StepCards } from '@/components/blocks';
+import Link from 'next/link';
+import { BlockHeading, BlockSection, FeatureGridBlock, MediaSlot, StepCards, cardStyle } from '@/components/blocks';
 import { JsonLd } from '@/components/JsonLd';
 import { PageBanner } from '@/components/PageBanner';
 import { PageCTA } from '@/components/PageCTA';
 import { PageShell } from '@/components/PageShell';
+import { ResourceSection } from '@/components/ResourceSections';
 import { block, getPage, getTechnologies, requirePage } from '@/lib/content-api';
 import { localizeHtml } from '@/lib/html';
 import { translator } from '@/lib/i18n';
 import { requireLocale, type Locale } from '@/lib/locale';
+import { localeHref } from '@/lib/nav';
 import { ROUTES } from '@/lib/routes';
 import { breadcrumbSchema } from '@/lib/schema';
 import { pageMetadata } from '@/lib/seo';
@@ -18,6 +21,12 @@ import { pageMetadata } from '@/lib/seo';
  * <p>
  * 製程步驟與法規符合都是強型別資料（`ProcessFlows` / `Certifications`），
  * 頁面只提供標題與版面 —— Technologies 與 Sustainability 因此不會各自抄一份認證清單。
+ * </p>
+ *
+ * <p>
+ * 「技術文章」版塊（anchor `articles`）確認稿沒有，2026-12-08 應客戶要求加上：
+ * 是 `ArticleList` reference block，列出最新幾篇 `TechnicalArticle`，編輯者在後台發布
+ * 技術文章就會出現在這裡。版型借用 `/resources` 的技術文章區；還沒有文章時整區不顯示。
  * </p>
  */
 type Params = { params: Promise<{ locale: string }> };
@@ -47,6 +56,8 @@ export default async function TechnologiesPage({ params }: Params) {
   const qc = block(page, 'qc');
   const innovation = block(page, 'innovation');
   const compliance = block(page, 'compliance');
+  const articles = block(page, 'articles');
+  const articleItems = articles?.reference?.articles ?? [];
 
   const coreFlow = core?.reference?.processFlows?.[0];
   const coDevelopment = technologies?.processFlows.find((flow) => flow.kind === 'coDevelopment');
@@ -227,6 +238,67 @@ export default async function TechnologiesPage({ params }: Params) {
               </table>
             </div>
           </BlockSection>
+        ) : null}
+
+        {/* ============ 技術文章 ============ */}
+        {articles && articleItems.length > 0 ? (
+          <ResourceSection
+            id="articles"
+            eyebrow={articles.eyebrow ?? ''}
+            title={articles.title ?? ''}
+            raised
+            cta={
+              <Link href={localeHref(locale, ROUTES.blog)} className="vr-inline-link" data-accent="true">
+                {t('common.viewAllArticles')} →
+              </Link>
+            }
+          >
+            {articles.subtitle ? (
+              <p
+                style={{
+                  margin: '16px 0 0',
+                  maxWidth: 720,
+                  font: "400 0.9375rem/1.6 'Geologica', 'GenYoGothic TW', sans-serif",
+                  color: 'var(--page-muted)',
+                }}
+              >
+                {articles.subtitle}
+              </p>
+            ) : null}
+            <div className="vr-rwd-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginTop: 36 }}>
+              {articleItems.map((article) => (
+                <Link
+                  key={article.slug}
+                  href={localeHref(locale, article.path)}
+                  className="vr-card-link"
+                  style={{ ...cardStyle, borderRadius: 22 }}
+                >
+                  <span
+                    style={{
+                      font: "600 1.0625rem/1.4 'Geologica', 'GenYoGothic TW', sans-serif",
+                      color: 'var(--page-fg)',
+                    }}
+                  >
+                    {article.title}
+                  </span>
+                  {article.excerpt ? (
+                    <p
+                      style={{
+                        margin: 0,
+                        font: "400 0.875rem/1.6 'Geologica', 'GenYoGothic TW', sans-serif",
+                        color: 'var(--page-muted)',
+                      }}
+                    >
+                      {article.excerpt}
+                    </p>
+                  ) : null}
+                  <span style={{ font: "600 13px/1.4 'Geologica', sans-serif", color: '#6436ef', marginTop: 'auto' }}>
+                    {articles.ctaLabel ?? t('news.readMore')}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </ResourceSection>
         ) : null}
 
         {page.ctaHeadline ? (

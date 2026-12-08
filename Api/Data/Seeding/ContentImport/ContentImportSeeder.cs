@@ -112,6 +112,7 @@ public sealed partial class ContentImportSeeder(VicRoundDbContext db, ILogger<Co
             new("qc", BlockType.MediaTextSplit, "qc"),
             new("innovation", BlockType.FeatureGrid, "innovation"),
             new("compliance", BlockType.CertificationList, "compliance", Settings: """{"category":"product-compliance"}"""),
+            new("articles", BlockType.ArticleList, "articles", Settings: """{"type":"technicalArticle","limit":3}"""),
         ]),
         new("about", "about", "about",
         [
@@ -286,6 +287,18 @@ public sealed partial class ContentImportSeeder(VicRoundDbContext db, ILogger<Co
             // 線上品管是「核心製程」底下的一小段，來源把它包在 core.qc。
             root["qc"] ??= root["core"]?["qc"]?.DeepClone();
 
+            // 「技術文章」版塊確認稿沒有（2026-12-08 應客戶要求加），來源裡沒有這一段，
+            // 先給一份預設文案讓版塊建得起來；之後由編輯者在後台改。
+            root["articles"] ??= new JsonObject
+            {
+                ["eyebrow"] = Bilingual("Technical articles", "技術文章"),
+                ["title"] = Bilingual("Process and material know-how", "製程與材料技術筆記"),
+                ["lead"] = Bilingual(
+                    "Engineering notes from our team on coating, lamination and choosing the right material.",
+                    "盈絲團隊整理的塗佈、貼合與材料選用技術筆記。"),
+                ["cta"] = Bilingual("Read article", "閱讀全文"),
+            };
+
             // 法規符合的導言在來源裡拆成三段字串（前段／連結文字／後段），
             // 為的是中間夾一個站內連結。合成 HTML 存進版塊的 Body，
             // 連結的語系前綴由前台渲染時補（lib/html.ts）。
@@ -299,6 +312,12 @@ public sealed partial class ContentImportSeeder(VicRoundDbContext db, ILogger<Co
             }
         }
     }
+
+    private static JsonObject Bilingual(string en, string zh) => new()
+    {
+        [CultureCodes.English] = en,
+        [CultureCodes.TraditionalChinese] = zh,
+    };
 
     private static string ComplianceLead(JsonObject compliance, string culture)
     {

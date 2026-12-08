@@ -61,6 +61,7 @@ export function navItems(): NavItem[] {
         { key: 'coreProcesses', href: `${ROUTES.technologies}#core-processes` },
         { key: 'innovation', href: `${ROUTES.technologies}#innovation` },
         { key: 'compliance', href: `${ROUTES.technologies}#compliance` },
+        { key: 'articles', href: `${ROUTES.technologies}#articles` },
       ],
     },
     { key: 'about', href: ROUTES.about },
