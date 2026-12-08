@@ -18,7 +18,56 @@ import type { Locale } from '@/lib/locale';
 export function ArticleBody({ html, locale }: { html: string | null; locale: Locale }) {
   if (!html) return null;
 
-  return <div className="vr-prose" dangerouslySetInnerHTML={{ __html: localizeHtml(locale, html)! }} />;
+  return (
+    <div className="vr-prose" dangerouslySetInnerHTML={{ __html: localizeHtml(locale, withHeadingIds(html))! }} />
+  );
+}
+
+/**
+ * 替沒有錨點的 <c>h2</c> 補上 <c>id</c>，目錄才有東西可以連。
+ * <p>
+ * 後台的所見即所得編輯器產出的是裸 <c>&lt;h2&gt;</c>，要編輯者自己填錨點不切實際。
+ * 內文與目錄都經過這一支，算法又是決定性的，兩邊的錨點必然一致。
+ * 已經自帶錨點的內文（手寫的 <c>h2 id</c>，或隱私權條文的 <c>section id</c>）原樣不動。
+ * </p>
+ */
+export function withHeadingIds(html: string): string {
+  if (/<h2 id="[^"]+"/.test(html) || /<section id="[^"]+"[^>]*>\s*<h2/.test(html)) return html;
+
+  const used = new Set<string>();
+  let index = 0;
+  return html.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (match, attrs: string | undefined, inner: string) => {
+    index += 1;
+    if (attrs && /\sid="/.test(attrs)) return match;
+
+    // 保留各語系的字母與數字（中文標題也有可讀的錨點），其餘收成連字號
+    const base =
+      stripTags(inner)
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60)
+        .replace(/-+$/, '') || `section-${index}`;
+    let id = base;
+    for (let n = 2; used.has(id); n += 1) id = `${base}-${n}`;
+    used.add(id);
+
+    return `<h2 id="${id}"${attrs ?? ''}>${inner}</h2>`;
+  });
+}
+
+// 目錄是純文字（React 會再跳脫一次），因此標籤要拔掉、實體要還原，
+// 否則 `Cookies &amp; Analytics` 會在畫面上變成 `Cookies &amp;amp; Analytics`。
+function stripTags(value: string): string {
+  return value
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .trim();
 }
 
 /**
@@ -28,20 +77,11 @@ export function ArticleBody({ html, locale }: { html: string | null; locale: Loc
  * 兩種都認。
  * </p>
  */
-export function tableOfContents(html: string | null): { id: string; text: string }[] {
-  if (!html) return [];
+export function tableOfContents(source: string | null): { id: string; text: string }[] {
+  if (!source) return [];
 
-  // 目錄是純文字（React 會再跳脫一次），因此標籤要拔掉、實體要還原，
-  // 否則 `Cookies &amp; Analytics` 會在畫面上變成 `Cookies &amp;amp; Analytics`。
-  const strip = (value: string) =>
-    value
-      .replace(/<[^>]+>/g, '')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&amp;/g, '&')
-      .trim();
+  const html = withHeadingIds(source);
+  const strip = stripTags;
 
   const headings = [...html.matchAll(/<h2 id="([^"]+)"[^>]*>(.*?)<\/h2>/g)].map(([, id, text]) => ({
     id,
