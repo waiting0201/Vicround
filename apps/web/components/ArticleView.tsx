@@ -188,32 +188,16 @@ export function ArticleView({
             )}
           </Container>
 
-          {/* 主圖：CMS 有封面圖就鋪滿，沒有就維持 mockup 的漸層版位 */}
-          <div
-            style={{
-              width: '100%',
-              aspectRatio: '21 / 9',
-              display: 'flex',
-              alignItems: 'flex-end',
-              padding: '24px 28px',
-              ...(article.heroImageUrl
-                ? { background: `#0a0a12 url('${article.heroImageUrl}') center center / cover no-repeat` }
-                : { background: 'linear-gradient(150deg, #1c568e 0%, #11385f 60%, #0d0d18 100%)' }),
-            }}
-          >
-            {article.heroImageUrl ? null : (
-              <span
-                style={{
-                  font: "500 12px/1.4 'IBM Plex Mono', monospace",
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  color: 'rgba(255,255,255,0.45)',
-                }}
-              >
-                {t('article.heroPlaceholder')}
-              </span>
-            )}
-          </div>
+          {/* 主圖：CMS 有封面圖才顯示；沒有就整塊不出，標題區直接接內文 */}
+          {article.heroImageUrl ? (
+            <div
+              style={{
+                width: '100%',
+                aspectRatio: '21 / 9',
+                background: `#0a0a12 url('${article.heroImageUrl}') center center / cover no-repeat`,
+              }}
+            />
+          ) : null}
         </section>
 
         {/* ============ 內文 + 側欄 ============ */}
