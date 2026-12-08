@@ -56,6 +56,10 @@ mockup 新增 `product-detail.dc.html`（6 個產品可切換），三個產品�
 **同日修正文章目錄**：後台 TipTap 產出的是裸 `<h2>`，而目錄只認 `h2 id`／`section id`，正式站**每篇文章**
 的側欄目錄原本都是空的。改由前台渲染時補錨點（`components/ArticleBody.tsx` 的 `withHeadingIds`，
 內文與目錄共用同一支、算法決定性；已自帶錨點的隱私權條文不動）。部署後實測四頁目錄 6／6／5／5 項。
+**同日修正文章主圖**：主圖不是必填，但沒上傳時內頁原本會留下 mockup 的漸層版位與「文章主圖 · 2100×900」
+尺寸標註，訪客看起來像未完成。改為有主圖才出 21:9 區塊，沒有就整塊不出、作者列直接接內文
+（`components/ArticleView.tsx`，並刪掉不再用的 `article.heroPlaceholder`）。列表卡片本來就不放主圖，不受影響；
+沒主圖時 Article JSON-LD 不帶 `image`。**尚未在瀏覽器看過無主圖的版面。**
 
 **前台會員區已整段隱藏**（2026-09-15）：環境變數 `NEXT_PUBLIC_MEMBERS_ENABLED`（repo 變數 `MEMBERS_ENABLED`，`apps/web/lib/features.ts`，
 **預設關閉**）——Header 的會員鈕不渲染、`llms.txt` 不提會員區、需要登入的下載改指向聯絡我們，
