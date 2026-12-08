@@ -5,7 +5,7 @@
 > 分工：本檔記錄**狀態**；[CLAUDE.md](CLAUDE.md) 記錄**慣例與檢索地圖**；
 > [docs/](docs/) 記錄各子系統的**設計**。三份不要互相抄，各司其職。
 
-**最後更新**：2026-09-30
+**最後更新**：2026-12-08
 
 ---
 
@@ -14,9 +14,9 @@
 **前台、後台與會員專區都已接上自己的 API；剩下的是上線收尾（素材、網域）。**
 
 **客戶確認稿的 25 個頁面已全數實作**（`mockup/Rounded Design/` 共 31 個 `.dc.html`，
-扣掉 6 個共用元件），色彩、字級、間距、互動逐項對照。對應到 `apps/web` 是 **31 條路由檔中的
-19 條**（產品線與產業頁各由一支動態路由服務 3 與 7 個網址），其餘 12 條是確認稿沒有的
-功能頁（搜尋、會員信件流程、會員專區）；SEO 與 GEO 的基礎建設
+扣掉 6 個共用元件），色彩、字級、間距、互動逐項對照。對應到 `apps/web` 是 **33 條路由檔中的
+19 條**（產品線與產業頁各由一支動態路由服務 3 與 7 個網址），其餘 14 條是確認稿沒有的
+功能頁（搜尋、會員信件流程、會員專區、洞察與技術文章列表）；SEO 與 GEO 的基礎建設
 （metadata／hreflang／sitemap／robots／llms.txt／六種 JSON-LD）已就緒並實測通過。
 `apps/admin` 的 **27 個畫面已全數實作**（2026-09-30 加上第 28 個「客戶案例」）（依 [docs/admin-ui.md](docs/admin-ui.md) 的 7 種畫面型別），
 且已**在瀏覽器對真的 Admin API 逐畫面驗收**（2026-09-15，見第五節）。開發模式仍可吃
@@ -47,6 +47,15 @@ mockup 新增 `product-detail.dc.html`（6 個產品可切換），三個產品�
 前台 `/products/{category}/{slug}` 依此改版。⚠️ **客戶資料有 9 處疑點待校稿**（防焰級外 vs.
 案例寫一級、NRC 與甲醛報告不在盈絲名下、「專利清單」是 LG 的專利…），見
 [docs/database.md](docs/database.md) §19 第 13 項——依指示**照原檔匯入**。
+
+**技術文章已上正式站**（2026-12-08）：客戶從 Drive 交來 4 份 Word（光學膜、紡織與發泡各一題，中英各一份），
+整理成兩篇 `TechnicalArticle`——`/blog/high-transmission-privacy-filter-laptop-power`（Bright Privacy Filter）
+與 `/blog/recycled-clothing-mouse-pad-base-material`（Re: Cloth Mouse Pad），中英內容已與原檔逐段核對，
+內文 4 張圖在 `public-media/2026/12/`。兩篇會自動出現在 `/technologies` 的「技術文章」版塊、`/blog` 列表與
+資源中心。編修處：中文版原檔殘留的英文標題，以及「中文｜English」雙語小標，網站上只留中文。
+**同日修正文章目錄**：後台 TipTap 產出的是裸 `<h2>`，而目錄只認 `h2 id`／`section id`，正式站**每篇文章**
+的側欄目錄原本都是空的。改由前台渲染時補錨點（`components/ArticleBody.tsx` 的 `withHeadingIds`，
+內文與目錄共用同一支、算法決定性；已自帶錨點的隱私權條文不動）。部署後實測四頁目錄 6／6／5／5 項。
 
 **前台會員區已整段隱藏**（2026-09-15）：環境變數 `NEXT_PUBLIC_MEMBERS_ENABLED`（repo 變數 `MEMBERS_ENABLED`，`apps/web/lib/features.ts`，
 **預設關閉**）——Header 的會員鈕不渲染、`llms.txt` 不提會員區、需要登入的下載改指向聯絡我們，
@@ -112,8 +121,8 @@ API `https://func-vicround-prod.azurewebsites.net/api`，後台在 `/admin`（�
 （31 個 `.dc.html` ＝ 25 個頁面 ＋ 6 個共用元件）。
 
 **數字對照**：確認稿 25 頁 → 已全數實作，對應 19 條路由檔（`products/[category]` 一支服務
-3 個產品線、`solutions/[slug]` 一支服務 7 個產業頁）。`app/[locale]` 底下另有 12 條**功能頁**
-路由（搜尋、會員信件流程、會員專區），確認稿裡沒有對應頁——合計 31 條路由檔。
+3 個產品線、`solutions/[slug]` 一支服務 7 個產業頁）。`app/[locale]` 底下另有 14 條**功能頁**
+路由（搜尋、會員信件流程、會員專區、洞察與技術文章列表），確認稿裡沒有對應頁——合計 33 條路由檔。
 
 ### ✅ 已依確認稿實作，且全部改吃 Content API（確認稿 25 頁全部，對應 19 條路由檔）
 
@@ -140,7 +149,7 @@ FAQ、展會、文章、下載…），因此「這一區顯示哪幾筆」是�
 | `/solutions/e-paper` | `solution-e-paper.dc.html` | 淺 | 同上 |
 | `/solutions/sports-eyewear` | `solution-sports-glasses.dc.html` | 淺 | 同上 |
 | `/solutions/acoustic-solutions` | `solution-acoustic.dc.html` | 淺 | **變體**：等級比較表／如何驗證／目前應用 |
-| `/technologies` | `technologies.dc.html` | 淺 | 核心製程、研發與共同開發流程、法規符合表 |
+| `/technologies` | `technologies.dc.html` | 淺 | 核心製程、研發與共同開發流程、法規符合表；技術文章（確認稿外，2026-12-08 加，最新 3 篇 `TechnicalArticle`，沒有文章整區不顯示） |
 | `/about` | `about-us.dc.html` | 深 | 願景、價值、歷程、製造與據點、永續、認證三分類、合作 |
 | `/sustainability` | `sustainability.dc.html` | 淺 | ESG 三支柱、TRIPs、EUDR、認證卡 |
 | `/partnership` | `partnership.dc.html` | 淺 | OEM/ODM 三步、經銷合作、客戶推薦 |
@@ -158,7 +167,7 @@ FAQ、展會、文章、下載…），因此「這一區顯示哪幾筆」是�
 > 其餘皆為淺色（`#ffffff` / `#14141f`）。實作收斂成 `components/PageShell.tsx` 的 `data-tone`，
 > 版型元件一律讀 `var(--page-*)`。新增頁面前先確認 mockup 那一頁的最外層底色。
 
-### ✅ 確認稿以外的 12 條路由（功能頁，全部已接 API）
+### ✅ 確認稿以外的 14 條路由（功能頁，全部已接 API）
 
 確認稿沒有這幾頁，因此版型沿用既有語彙——會員專區走殼層的 Tailwind、`/search` 與
 信件落地頁走其他內頁的 Container／卡片語彙，沒有自創第二套視覺。
@@ -166,6 +175,7 @@ FAQ、展會、文章、下載…），因此「這一區顯示哪幾筆」是�
 | 路由 | 現況 |
 | --- | --- |
 | `/products/{category}/{slug}` 產品詳情 | ✅ `GET /v1/products/{slug}`；主圖與圖庫、認證卡、相關下載都已接上（2026-09-15） |
+| `/insights`、`/blog` 洞察與技術文章列表 | ✅ `GET /v1/articles?type=`（`ArticleIndex`）；資源中心兩個版塊的「看全部文章」入口，文章內頁麵包屑經過列表頁（2026-12-08） |
 | `/search?q=` 站內搜尋結果 | ✅ `GET /v1/search`；原生 GET form，無 JS 也能用，`noindex` |
 | `/member/forgot`、`/member/verify?token=`、`/member/reset?token=` | ✅ 信件流程三頁，網址與 `EmailMemberNotifier` 組出的連結一致，`noindex` |
 | `/account`、`/account/downloads`、`/account/profile`、`/account/sample-requests`、`/account/sample-requests/{no}` | ✅ Account API（瀏覽器端取資料，`noindex`） |
@@ -218,7 +228,7 @@ FAQ、展會、文章、下載…），因此「這一區顯示哪幾筆」是�
 
 ```
 apps/web/
-├── app/[locale]/…      31 條路由（確認稿 19 + 功能頁 12）
+├── app/[locale]/…      33 條路由（確認稿 19 + 功能頁 14）
 ├── app/ds/             客戶確認的設計 token（生成物，勿手改）
 ├── app/fonts.css       自架字型宣告（生成物，勿手改）
 ├── components/         29 支：Header/Footer/PageBanner/PageCTA/FaqAccordion/MemberAuthForms…
@@ -375,6 +385,7 @@ mediaList／子表（關聯產業原樣存檔不會被清掉）。
 | ⛔ 正式環境的 SMTP 設定 | 已定用 **Brevo**（2026-11-27），等 Brevo 帳號的 SMTP key 與寄件網域驗證（SPF／DKIM／DMARC） | 程式已就緒（本機實測通過），正式環境未設 `Mail:*` 之前信寄不出去，只會記 Warning |
 | ⛔ `Site:BaseUrl` | 等正式網域定案 | 信裡的連結需要絕對網址；沒設就不寄信（寧可不寄，也不要寄出壞連結） |
 | ⛔ 繁中文案校稿 | 等客戶 | 翻譯表的 zh-Hant 為暫譯；校稿在後台改，不動程式 |
+| ⚠️ 本機 `pnpm lint` 跑不起來 | 開發環境（2026-12-08 發現） | `eslint-config-next` 載入時模組解析失敗，與程式改動無關；未修好前改用 `npx tsc --noEmit -p apps/web` 做型別檢查 |
 | ⛔ 訓練型 AI 爬蟲政策 | 等客戶決策 | `app/robots.ts` 目前只放行檢索型，訓練型不列 |
 
 ---
