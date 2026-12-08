@@ -48,6 +48,9 @@ export function ArticleView({
   const crumbs = [
     { name: t('nav.resources'), path: ROUTES.resources },
     ...(variant === 'event' ? [{ name: t('nav.news'), path: ROUTES.news }] : []),
+    // 洞察與技術文章各有自己的列表頁（「看全部文章」），麵包屑也經過它
+    ...(article.type === 'insight' ? [{ name: t('news.filters.insight'), path: ROUTES.insights }] : []),
+    ...(article.type === 'technicalArticle' ? [{ name: t('news.filters.technicalArticle'), path: ROUTES.blog }] : []),
     { name: article.title ?? article.slug, path: article.path },
   ];
 

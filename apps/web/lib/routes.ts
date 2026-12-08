@@ -24,6 +24,8 @@ export const ROUTES = {
   faq: '/resources/faq',
   downloads: '/resources/downloads',
   news: '/news',
+  insights: '/insights',
+  blog: '/blog',
   contact: '/contact',
   search: '/search',
   privacy: '/privacy',

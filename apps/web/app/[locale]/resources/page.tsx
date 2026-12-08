@@ -242,6 +242,15 @@ export default async function ResourcesPage({ params }: Params) {
               eyebrow={section.eyebrow ?? ''}
               title={section.title ?? ''}
               raised={index === 1}
+              cta={
+                <Link
+                  href={localeHref(locale, index === 0 ? ROUTES.insights : ROUTES.blog)}
+                  className="vr-inline-link"
+                  data-accent="true"
+                >
+                  {t('common.viewAllArticles')} →
+                </Link>
+              }
             >
               <div className="vr-rwd-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginTop: 36 }}>
                 {(section.reference?.articles ?? []).map((article) => (

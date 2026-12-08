@@ -165,6 +165,7 @@
   },
   "common": {
     "skipToContent": "跳至主要內容",
+    "viewAllArticles": "看全部文章",
     "readMore": "了解更多",
     "backToList": "返回列表",
     "emptyState": "尚未發佈內容。",

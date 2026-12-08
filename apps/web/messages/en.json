@@ -165,6 +165,7 @@
   },
   "common": {
     "skipToContent": "Skip to content",
+    "viewAllArticles": "View all articles",
     "readMore": "Read more",
     "backToList": "Back to list",
     "emptyState": "No content published yet.",
