@@ -151,13 +151,23 @@ const standard = (blocks: Record<string, BlockLayout>): PageLayout => ({
 export const PAGE_LAYOUTS: Record<string, PageLayout> = {
   home: {
     fields: {
-      title: { label: '頁面名稱', hint: '只用在後台清單。首頁的瀏覽器分頁標題取自下方「首頁主視覺」的大標。' },
+      title: { label: '頁面名稱', hint: '只用在後台清單。首頁的瀏覽器分頁標題取自下方「首頁大標與說明」的大標。' },
     },
-    heroImage: { label: '主視覺背景圖', image: IMAGE_SPECS.homeHero, hint: '首頁最上方的大幅照片。留空時前台不顯示這張圖，只留下方的大標與說明。' },
+    heroImage: { label: '主視覺背景圖', image: IMAGE_SPECS.homeHero, hint: '首頁最上方的大幅照片。標語可以直接畫在圖裡，也可以上傳不含文字的圖（左側約四成留深色空白），改在下方「主視覺標語」版塊填寫；兩者擇一，否則字會重疊。留空時前台不顯示這張圖與標語，只留下方的大標與說明。' },
     blocks: {
+      'hero-slogan': {
+        name: '主視覺標語（疊在圖上的字）',
+        note: '疊在「主視覺背景圖」左側；手機版會改排在圖的上方。圖裡已經有標語時請全部留空，只顯示圖。',
+        fields: {
+          title: { label: '標語第一行', hint: '白色大字，例如 Bold Ideas.' },
+          subtitle: { label: '標語第二行：白字', hint: '例如 Real' },
+          body: { label: '標語第二行：紫字', hint: '接在白字後面，例如 Answers.', plainText: true },
+          eyebrow: { label: '標語下方小字', hint: '紫色小字，多個項目用 | 分隔，例如 Optical Film | Textile & Foam。' },
+          footNote: { label: '底部小字', hint: '多個項目用 | 分隔，最後一項會顯示成紫色。' },
+        },
+      },
       hero: {
-        name: '首頁主視覺',
-        note: '背景圖在上方「主視覺背景圖」設定。',
+        name: '首頁大標與說明（圖的下方）',
         fields: {
           eyebrow: { label: '眉標', hint: '大標上方的小字。' },
           title: { label: '大標', hint: '同時是首頁的瀏覽器分頁標題（沒另外填「搜尋結果標題」時）。' },

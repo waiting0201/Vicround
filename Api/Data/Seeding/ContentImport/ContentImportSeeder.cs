@@ -89,6 +89,9 @@ public sealed partial class ContentImportSeeder(VicRoundDbContext db, ILogger<Co
         new("home", "home", "home",
         [
             new("hero", BlockType.Hero, "hero", BlockTone.Dark),
+            // 疊在主視覺圖上的標語，預設空白：現行的圖已經把標語畫在圖裡，
+            // 換成無字圖後才由編輯者在後台填（apps/web/components/HomeHero.tsx）
+            new("heroSlogan", BlockType.Hero, "hero-slogan", BlockTone.Dark),
             new("materials", BlockType.CategoryGrid, "materials", BlockTone.Dark),
             new("industries", BlockType.SolutionGrid, "industries", BlockTone.Dark, """{"limit":4}"""),
             new("trust", BlockType.LogoWall, "trust", BlockTone.Dark),

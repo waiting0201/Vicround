@@ -882,3 +882,98 @@ button:hover > .vr-yt-play,
 button:focus-visible > .vr-yt-play {
   background: #ff0033 !important;
 }
+
+/*
+ * 首頁主視覺（components/HomeHero.tsx）：底圖與標語分開。
+ * 寬螢幕標語疊在圖左側，尺寸用 cqw 跟著圖帶等比縮放，第二行句點才會落在光束起點上；
+ * < 900px 改成標語在上、圖在下，字級不再跟著圖縮小，圖裁到右側的材質。
+ */
+.vr-hero {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #000000;
+}
+.vr-hero-art {
+  position: relative;
+  aspect-ratio: 8 / 3;
+}
+.vr-hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vr-hero-pattern {
+  position: absolute;
+  inset: 0;
+  background: url('/brand/vicround-mark-white.png') 0 0 / 150px repeat;
+  opacity: 0.05;
+  pointer-events: none;
+}
+.vr-hero-copy {
+  position: absolute;
+  inset: 0;
+  padding: 10.5cqw 0 0 6.75cqw;
+  color: #ffffff;
+}
+.vr-hero-copy p {
+  margin: 0;
+}
+.vr-hero-slogan {
+  font: 600 5.4cqw/1.014 'Geologica', 'GenYoGothic TW', sans-serif;
+}
+.vr-hero-line {
+  display: block;
+  /* 大字的字身左側留白比小字明顯，往左收才會與下方小字切齊 */
+  margin-left: -0.065em;
+}
+.vr-hero-accent {
+  color: #6436ef;
+}
+.vr-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.45em;
+  font: 400 max(13px, 1.17cqw)/1.4 'Geologica', 'GenYoGothic TW', sans-serif;
+}
+.vr-hero-slogan + .vr-hero-tags {
+  margin-top: 0.3cqw;
+}
+.vr-hero-copy .vr-hero-steps {
+  position: absolute;
+  left: 6.75cqw;
+  bottom: 5.4cqw;
+  gap: 0.4em 1em;
+}
+
+@media (max-width: 899px) {
+  .vr-hero[data-copy='true'] {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .vr-hero[data-copy='true'] .vr-hero-art {
+    aspect-ratio: 4 / 3;
+  }
+  .vr-hero[data-copy='true'] .vr-hero-art img {
+    object-position: 88% center;
+  }
+  .vr-hero-copy {
+    position: static;
+    padding: 48px clamp(24px, 5vw, 80px) 32px;
+  }
+  .vr-hero-slogan {
+    font-size: clamp(2.5rem, 12cqw, 5rem);
+    line-height: 1.05;
+  }
+  .vr-hero-tags {
+    font-size: 0.9375rem;
+  }
+  .vr-hero-slogan + .vr-hero-tags {
+    margin-top: 16px;
+  }
+  .vr-hero-copy .vr-hero-steps {
+    position: static;
+    margin-top: 24px;
+  }
+}

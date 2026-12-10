@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CertChip } from '@/components/CertificationDialog';
 import { ContactTrigger } from '@/components/ContactTrigger';
+import { HomeHero } from '@/components/HomeHero';
 import { JsonLd } from '@/components/JsonLd';
 import { PageShell } from '@/components/PageShell';
 import {
@@ -82,29 +83,11 @@ export default async function HomePage({ params }: Params) {
         <section id="top" style={{ position: 'relative' }}>
           {/* 主視覺圖取自後台「橫幅背景圖」；沒傳圖就不顯示圖帶，只留下方文字。 */}
           {page.bannerImageUrl && (
-            <div style={{ position: 'relative', width: '100%', aspectRatio: '8 / 3', overflow: 'hidden' }}>
-              <div style={{ position: 'absolute', inset: 0, background: '#000000' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- 圖片優化已關閉，見 next.config.ts */}
-                <img
-                  src={page.bannerImageUrl}
-                  alt={hero?.title ?? ''}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-              </div>
-              {/* 品牌 V mark 以 5% 透明度平鋪成紋理（mockup 的 heroPattern） */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  backgroundImage: "url('/brand/vicround-mark-white.png')",
-                  backgroundSize: '150px',
-                  backgroundRepeat: 'repeat',
-                  opacity: 0.05,
-                  pointerEvents: 'none',
-                }}
-              />
-            </div>
+            <HomeHero
+              image={page.bannerImageUrl}
+              imageAlt={hero?.title ?? ''}
+              slogan={block(page, 'hero-slogan')}
+            />
           )}
 
           <Container style={{ padding: 'clamp(48px, 6vw, 80px) clamp(24px, 5vw, 80px) clamp(16px, 2vw, 32px)' }}>

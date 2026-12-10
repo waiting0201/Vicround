@@ -5,7 +5,7 @@
 > 分工：本檔記錄**狀態**；[CLAUDE.md](CLAUDE.md) 記錄**慣例與檢索地圖**；
 > [docs/](docs/) 記錄各子系統的**設計**。三份不要互相抄，各司其職。
 
-**最後更新**：2026-12-08
+**最後更新**：2026-12-10
 
 ---
 
@@ -60,6 +60,11 @@ mockup 新增 `product-detail.dc.html`（6 個產品可切換），三個產品�
 尺寸標註，訪客看起來像未完成。改為有主圖才出 21:9 區塊，沒有就整塊不出、作者列直接接內文
 （`components/ArticleView.tsx`，並刪掉不再用的 `article.heroPlaceholder`）。列表卡片本來就不放主圖，不受影響；
 沒主圖時 Article JSON-LD 不帶 `image`。**尚未在瀏覽器看過無主圖的版面。**
+
+**首頁主視覺支援圖文分離**（2026-12-10，**尚未上正式站**）：後台首頁新增「主視覺標語」版塊（`hero-slogan`），
+填了就以 HTML 疊在圖的左側（`components/HomeHero.tsx`），< 900px 改排在圖的上方。**預設空白，首頁維持現狀**——
+客戶現行的圖把標語畫在圖裡，圖由客戶自己換，換成無字圖後再填標語。上線：部署前後台，並執行
+`reference/product-docs/sync-2026-12-10-home-hero.sql` 補上空白版塊（後台不能自行新增版塊）。
 
 **前台會員區已整段隱藏**（2026-09-15）：環境變數 `NEXT_PUBLIC_MEMBERS_ENABLED`（repo 變數 `MEMBERS_ENABLED`，`apps/web/lib/features.ts`，
 **預設關閉**）——Header 的會員鈕不渲染、`llms.txt` 不提會員區、需要登入的下載改指向聯絡我們，
