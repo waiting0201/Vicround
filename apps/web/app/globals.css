@@ -886,8 +886,8 @@ button:focus-visible > .vr-yt-play {
 /*
  * 首頁主視覺（components/HomeHero.tsx）：底圖與標語分開。
  * 寬螢幕標語疊在圖左側，尺寸用 cqw 跟著圖帶等比縮放，第二行句點才會落在光束起點上；
- * < 900px 改成上圖下文（2026-12-10 工程需求 2）：圖裁成近方形、焦點在右側的材質，
- * 高度上限半個畫面，標語與浮動聯絡鈕才會同在第一屏；字級不再跟著圖縮小（標語 ≥ 32px、小字 16px）。
+ * < 900px 標語同樣壓在圖上（2026-12-14 調整，取代 12-10 的上圖下文）：圖改直式、焦點在右側的材質，
+ * 標語貼齊圖的底部並加漸層壓暗；字級不再跟著圖縮小（標語 ≥ 36px、小字 16px）。
  */
 .vr-hero {
   position: relative;
@@ -949,20 +949,27 @@ button:focus-visible > .vr-yt-play {
 }
 
 @media (max-width: 899px) {
-  .vr-hero[data-copy='true'] {
-    display: flex;
-    flex-direction: column;
-  }
   .vr-hero[data-copy='true'] .vr-hero-art {
-    aspect-ratio: 1 / 1;
-    max-height: 52svh;
+    aspect-ratio: auto;
+    /* 直式構圖；高度上限讓整張圖（含疊在上面的標語）落在第一屏 */
+    height: min(125vw, 78svh);
   }
   .vr-hero[data-copy='true'] .vr-hero-art img {
     object-position: 88% center;
   }
   .vr-hero-copy {
-    position: static;
-    padding: 28px clamp(24px, 5vw, 80px) 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px clamp(24px, 5vw, 80px) 28px;
+    /* 標語壓在圖的下半部，底部漸層壓暗確保白字可讀 */
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.88) 0%,
+      rgba(0, 0, 0, 0.6) 38%,
+      rgba(0, 0, 0, 0) 68%
+    );
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
   }
   .vr-hero-slogan {
     font-size: clamp(2.25rem, 11cqw, 4rem);
@@ -976,7 +983,7 @@ button:focus-visible > .vr-yt-play {
   }
   .vr-hero-copy .vr-hero-steps {
     position: static;
-    margin-top: 24px;
+    margin-top: 20px;
   }
 }
 
