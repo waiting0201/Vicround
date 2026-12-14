@@ -886,7 +886,8 @@ button:focus-visible > .vr-yt-play {
 /*
  * 首頁主視覺（components/HomeHero.tsx）：底圖與標語分開。
  * 寬螢幕標語疊在圖左側，尺寸用 cqw 跟著圖帶等比縮放，第二行句點才會落在光束起點上；
- * < 900px 改成標語在上、圖在下，字級不再跟著圖縮小，圖裁到右側的材質。
+ * < 900px 改成上圖下文（2026-12-10 工程需求 2）：圖裁成近方形、焦點在右側的材質，
+ * 高度上限半個畫面，標語與浮動聯絡鈕才會同在第一屏；字級不再跟著圖縮小（標語 ≥ 32px、小字 16px）。
  */
 .vr-hero {
   position: relative;
@@ -950,24 +951,25 @@ button:focus-visible > .vr-yt-play {
 @media (max-width: 899px) {
   .vr-hero[data-copy='true'] {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
   .vr-hero[data-copy='true'] .vr-hero-art {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1 / 1;
+    max-height: 52svh;
   }
   .vr-hero[data-copy='true'] .vr-hero-art img {
     object-position: 88% center;
   }
   .vr-hero-copy {
     position: static;
-    padding: 48px clamp(24px, 5vw, 80px) 32px;
+    padding: 28px clamp(24px, 5vw, 80px) 8px;
   }
   .vr-hero-slogan {
-    font-size: clamp(2.5rem, 12cqw, 5rem);
+    font-size: clamp(2.25rem, 11cqw, 4rem);
     line-height: 1.05;
   }
   .vr-hero-tags {
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
   .vr-hero-slogan + .vr-hero-tags {
     margin-top: 16px;
@@ -975,5 +977,219 @@ button:focus-visible > .vr-yt-play {
   .vr-hero-copy .vr-hero-steps {
     position: static;
     margin-top: 24px;
+  }
+}
+
+/*
+ * 文章頁（components/ArticleView.tsx，2026-12-10 工程需求）：
+ * 側欄在左、頂端與主圖切齊，目錄下方接延伸閱讀；側欄整塊 sticky，太長就在側欄內捲動。
+ * < 1024px 側欄目錄改成右側中間的浮動圓鈕（ArticleTocDrawer），延伸閱讀排到內文後面。
+ */
+.vr-article-aside {
+  position: sticky;
+  top: 104px;
+  max-height: calc(100vh - 128px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.vr-related-link {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  text-decoration: none;
+}
+.vr-related-thumb {
+  display: block;
+  width: 88px;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #1a0755, #6436ef);
+}
+.vr-related-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font: 600 0.875rem/1.45 'Geologica', 'GenYoGothic TW', sans-serif;
+  color: var(--page-fg);
+}
+.vr-related-link:hover .vr-related-title {
+  color: #6436ef;
+}
+
+.vr-toc-mobile {
+  display: none;
+}
+.vr-toc-fab {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 45;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #6436ef;
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(100, 54, 239, 0.22);
+  cursor: pointer;
+}
+.vr-toc-fab:hover {
+  background: #4612e2;
+}
+.vr-toc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(10, 10, 18, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.vr-toc-backdrop[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.vr-toc-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 111;
+  width: min(320px, 85vw);
+  overflow-y: auto;
+  padding: 20px 16px 32px 0;
+  background: var(--page-bg);
+  box-shadow: -16px 0 48px rgba(10, 10, 18, 0.18);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+.vr-toc-drawer[data-open='true'] {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.25s ease;
+}
+.vr-toc-close {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--page-fg);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vr-toc-backdrop,
+  .vr-toc-drawer,
+  .vr-toc-drawer[data-open='true'] {
+    transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .vr-article-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .vr-article-aside {
+    order: 1;
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .vr-article-toc {
+    display: none !important;
+  }
+  .vr-article-related {
+    padding-top: 32px;
+    border-top: 1px solid var(--page-border);
+  }
+  .vr-toc-mobile {
+    display: block;
+  }
+}
+
+/*
+ * 手機版首頁（2026-12-10 工程需求 2、3）。
+ * 主視覺上圖下文；產品卡圖改 16:9；產業改兩欄、圖示縮小；區塊上下留白約為桌機的六成。
+ */
+@media (max-width: 899px) {
+  .vr-home-intro {
+    padding-top: 32px !important;
+  }
+  .vr-home > section:not(#top):not(#cta) > div {
+    padding-top: 48px !important;
+    padding-bottom: 48px !important;
+  }
+  .vr-home-cta-card {
+    padding: 48px 24px !important;
+  }
+  .vr-home-materials {
+    gap: 40px !important;
+    margin-top: 32px !important;
+  }
+  .vr-home-materials > .vr-rwd-split {
+    row-gap: 20px !important;
+  }
+  .vr-home-material-img {
+    aspect-ratio: 16 / 9 !important;
+    max-width: none !important;
+  }
+  .vr-home-industries {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin-top: 32px !important;
+  }
+  .vr-home-industry {
+    gap: 10px !important;
+    padding: 16px 8px !important;
+  }
+  .vr-home-industry > span:first-child {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 16px !important;
+  }
+  .vr-home-industry > span:first-child svg {
+    width: 26px;
+    height: 26px;
+  }
+  .vr-home-industry > span:nth-child(2) {
+    font-size: 1rem !important;
+  }
+  .vr-home-industry > p {
+    font-size: 0.8125rem !important;
+  }
+}
+
+/* 浮動聯絡鈕：窄螢幕收成小圓鈕只留圖示，頁尾多留一段，最後一行字不會被它蓋住 */
+@media (max-width: 899px) {
+  .vr-float {
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .vr-float-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .vr-site-footer {
+    padding-bottom: 72px;
   }
 }

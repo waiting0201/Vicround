@@ -41,6 +41,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
 
   return (
     <footer
+      className="vr-site-footer"
       style={{
         borderTop: '1px solid rgba(255,255,255,0.08)',
         background: '#08080f',

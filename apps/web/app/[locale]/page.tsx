@@ -79,6 +79,8 @@ export default async function HomePage({ params }: Params) {
       <JsonLd data={webSiteSchema(locale)} />
 
       <PageShell tone="dark">
+        {/* vr-home：手機版的區塊留白、產品卡、產業格在 globals.css 以這一層為範圍收緊 */}
+        <div className="vr-home">
         {/* ============ Hero ============ */}
         <section id="top" style={{ position: 'relative' }}>
           {/* 主視覺圖取自後台「橫幅背景圖」；沒傳圖就不顯示圖帶，只留下方文字。 */}
@@ -90,7 +92,10 @@ export default async function HomePage({ params }: Params) {
             />
           )}
 
-          <Container style={{ padding: 'clamp(48px, 6vw, 80px) clamp(24px, 5vw, 80px) clamp(16px, 2vw, 32px)' }}>
+          <Container
+            className="vr-home-intro"
+            style={{ padding: 'clamp(48px, 6vw, 80px) clamp(24px, 5vw, 80px) clamp(16px, 2vw, 32px)' }}
+          >
             <p style={{ ...eyebrowStyle, margin: '0 0 20px', color: '#c3aefc' }}>{hero?.eyebrow}</p>
             <h1
               style={{
@@ -120,12 +125,16 @@ export default async function HomePage({ params }: Params) {
         <Section id="materials">
           <SectionHeading eyebrow={materials?.eyebrow ?? ''} title={materials?.title ?? ''} />
 
-          <div style={{ display: 'grid', gap: 'clamp(48px, 6vw, 80px)', marginTop: 'clamp(48px, 6vw, 72px)' }}>
+          <div
+            className="vr-home-materials"
+            style={{ display: 'grid', gap: 'clamp(48px, 6vw, 80px)', marginTop: 'clamp(48px, 6vw, 72px)' }}
+          >
             {categories.map((category, index) => {
               // mockup 是圖文左右交錯：01 圖左、02 圖右、03 圖左
               const imageRight = index % 2 === 1;
               const image = (
                 <ImageSlot
+                  className="vr-home-material-img"
                   src={categoryImage(category.slug)}
                   alt={category.name ?? ''}
                   style={{ maxWidth: 480, marginLeft: imageRight ? 'auto' : undefined }}
@@ -192,11 +201,15 @@ export default async function HomePage({ params }: Params) {
         >
           <SectionHeading eyebrow={industries?.eyebrow ?? ''} title={industries?.title ?? ''} />
 
-          <div className="vr-rwd-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 32, marginTop: 56 }}>
+          <div
+            className="vr-rwd-grid vr-home-industries"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 32, marginTop: 56 }}
+          >
             {(industries?.reference?.solutions ?? []).map((solution) => (
               <Link
                 key={solution.slug}
                 href={localeHref(locale, `${ROUTES.solutions}/${solution.slug}`)}
+                className="vr-home-industry"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -280,6 +293,7 @@ export default async function HomePage({ params }: Params) {
         <section id="cta" style={{ scrollMarginTop: 90 }}>
           <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 clamp(16px, 3vw, 40px) clamp(24px, 3vw, 40px)' }}>
             <div
+              className="vr-home-cta-card"
               style={{
                 background: '#1a0755',
                 borderRadius: 34,
@@ -334,6 +348,7 @@ export default async function HomePage({ params }: Params) {
             </div>
           </div>
         </section>
+        </div>
       </PageShell>
     </>
   );

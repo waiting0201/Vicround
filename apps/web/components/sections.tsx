@@ -138,6 +138,7 @@ export function ImageSlot({
   ratio = '4 / 3',
   radius = 22,
   style,
+  className,
 }: {
   src?: string | null;
   alt: string;
@@ -145,6 +146,8 @@ export function ImageSlot({
   ratio?: string;
   radius?: number;
   style?: CSSProperties;
+  /** RWD 覆寫用（例如手機版改比例）；inline style 寫不了 media query。 */
+  className?: string;
 }) {
   const base: CSSProperties = {
     aspectRatio: ratio,
@@ -155,7 +158,7 @@ export function ImageSlot({
 
   if (src) {
     return (
-      <div style={{ ...base, background: '#000000' }}>
+      <div className={className} style={{ ...base, background: '#000000' }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- 圖片優化已關閉（見 next.config.ts），一律直供 */}
         <img
           src={src}
@@ -168,6 +171,7 @@ export function ImageSlot({
 
   return (
     <div
+      className={className}
       style={{
         ...base,
         border: '1px dashed var(--page-border)',

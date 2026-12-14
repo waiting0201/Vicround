@@ -32,7 +32,8 @@ export function FloatingContact({ locale }: { locale: Locale }) {
     >
       <Link href={localeHref(locale, ROUTES.contact)} className="vr-float">
         <Icon name="mail" size={22} />
-        <span style={{ font: "600 14px/1 'Geologica', 'GenYoGothic TW', sans-serif" }}>
+        {/* 窄螢幕只剩圓形圖示（globals.css 的 .vr-float-label），文字仍留給讀屏 */}
+        <span className="vr-float-label" style={{ font: "600 14px/1 'Geologica', 'GenYoGothic TW', sans-serif" }}>
           {t('nav.contact')}
         </span>
       </Link>
