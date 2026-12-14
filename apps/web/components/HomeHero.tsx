@@ -1,7 +1,7 @@
 import type { ContentBlock } from '@/lib/content-api';
 
 /** 「Optical Film | Textile & Foam」→ 各自一段；編輯者用半形或全形直線分隔都可以。 */
-const segments = (value: string | null | undefined) =>
+export const segments = (value: string | null | undefined) =>
   (value ?? '').split(/[|｜]/).map((part) => part.trim()).filter(Boolean);
 
 /**

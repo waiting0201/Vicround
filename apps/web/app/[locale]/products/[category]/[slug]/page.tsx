@@ -297,8 +297,9 @@ export default async function ProductPage({ params }: Params) {
   const lineColor = CATEGORY_CIS_COLOR[categorySlug]?.color ?? 'var(--purple-500)';
   const categoryPath = `${ROUTES.products}/${category}`;
   const path = `${categoryPath}/${slug}`;
-  // banner 沿用所屬產品線在後台設的圖；產品線沒傳圖，這裡也不顯示圖帶。
-  const bannerImageUrl = (await getCategory(locale, categorySlug))?.bannerImageUrl ?? null;
+  // banner 沿用所屬產品線在後台設的圖與疊在圖上的標語；產品線沒傳圖，這裡也不顯示圖帶。
+  const categoryDetail = await getCategory(locale, categorySlug);
+  const bannerImageUrl = categoryDetail?.bannerImageUrl ?? null;
   const productHref = (ref: ProductRef) => localeHref(locale, `${ROUTES.products}/${ref.categorySlug}/${ref.slug}`);
 
   const crumbs = [
@@ -371,6 +372,7 @@ export default async function ProductPage({ params }: Params) {
           title={name}
           description={data.summary ?? undefined}
           image={bannerImageUrl}
+          slogan={categoryDetail?.bannerSlogan}
         />
 
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '8px clamp(24px, 5vw, 80px) 0' }}>

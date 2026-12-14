@@ -37,6 +37,9 @@ const ICONS = [
   'scissors', 'search', 'shield', 'shield-check', 'sliders-horizontal',
   'smartphone', 'speaker', 'square-dashed', 'stethoscope', 'sun', 'target',
   'thermometer', 'truck', 'users', 'x', 'menu', 'chevron-down', 'list',
+  // 內頁橫幅標語右下角的特色圖示（2026-12-14，對照客戶三條產品線的橫幅圖）
+  'eye', 'fingerprint', 'sun-dim', 'recycle', 'grid-3x3', 'cog', 'earth',
+  'droplet', 'wind', 'gauge',
 ];
 
 /** SVG 的屬性名要轉成 JSX 的 camelCase，否則 React 會警告並丟掉該屬性。 */
@@ -87,7 +90,15 @@ ${entries.join('\n')}
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 18 }: { name: IconName | string; size?: number }) {
+export function Icon({
+  name,
+  size = 18,
+  strokeWidth = 2,
+}: {
+  name: IconName | string;
+  size?: number;
+  strokeWidth?: number;
+}) {
   const path = PATHS[name];
   if (!path) return null;
 
@@ -99,7 +110,7 @@ export function Icon({ name, size = 18 }: { name: IconName | string; size?: numb
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

@@ -64,6 +64,7 @@ export default async function DownloadsPage({ params }: Params) {
           title={section?.title ?? page.title ?? ''}
           description={page.bannerDescription ?? undefined}
           image={page.bannerImageUrl}
+          slogan={page.bannerSlogan}
         />
 
         <ResourceSection

@@ -68,6 +68,8 @@ export type CategoryDetail = {
   seo: Seo | null;
   specifications: SpecificationRow[];
   blocks: ContentBlock[];
+  /** 疊在橫幅圖上的標語（`banner-slogan` 版塊，已從 `blocks` 拆出）。 */
+  bannerSlogan?: ContentBlock | null;
   products: ProductListItem[];
   solutions: SolutionListItem[];
 };
@@ -144,6 +146,8 @@ export type SolutionDetail = {
   seo: Seo | null;
   specifications: SpecificationRow[];
   blocks: ContentBlock[];
+  /** 疊在橫幅圖上的標語（`banner-slogan` 版塊，已從 `blocks` 拆出）。 */
+  bannerSlogan?: ContentBlock | null;
   categories: CategoryListItem[];
   /** 這個產業的客戶案例，已排序；沒有案例就是空陣列（該區段不渲染）。 */
   caseStudies?: CaseStudy[];
@@ -226,6 +230,8 @@ export type PageDetail = {
   lastReviewedLabel: string | null;
   seo: Seo | null;
   blocks: ContentBlock[];
+  /** 疊在橫幅圖上的標語（`banner-slogan` 版塊，已從 `blocks` 拆出）。 */
+  bannerSlogan?: ContentBlock | null;
 };
 
 /**
@@ -245,6 +251,28 @@ export function requirePage(page: PageDetail | null, slug: string): PageDetail {
 /** 版塊以 `anchor` 定位，不用陣列索引 —— 編輯者在後台調順序不該讓版面錯位。 */
 export function block(page: PageDetail | null, anchor: string): ContentBlock | null {
   return page?.blocks.find((b) => b.anchor === anchor) ?? null;
+}
+
+/**
+ * 內頁橫幅上的標語版塊（anchor `banner-slogan`）：疊在橫幅圖上的字，讓底圖與文字分開
+ * （`components/PageBanner.tsx`）。
+ *
+ * <p>
+ * 取資料時就從 `blocks` 拆出來放進 `bannerSlogan`：關於我們、永續、合作夥伴、產業頁會把
+ * 整頁版塊逐一渲染，留在 `blocks` 裡會被當成一個內容區塊畫出來。
+ * </p>
+ */
+export const BANNER_SLOGAN_ANCHOR = 'banner-slogan';
+
+type WithBannerSlogan = { blocks: ContentBlock[]; bannerSlogan?: ContentBlock | null };
+
+function splitBannerSlogan<T extends WithBannerSlogan>(data: T | null): T | null {
+  if (!data) return data;
+  return {
+    ...data,
+    bannerSlogan: data.blocks.find((b) => b.anchor === BANNER_SLOGAN_ANCHOR) ?? null,
+    blocks: data.blocks.filter((b) => b.anchor !== BANNER_SLOGAN_ANCHOR),
+  };
 }
 
 // ── 導覽 ──────────────────────────────────────────────────────────────────
@@ -499,7 +527,7 @@ export function getNavigation(culture: Locale, location?: NavigationLocation) {
 }
 
 export function getPage(culture: Locale, slug: string) {
-  return apiGet<PageDetail>(`/pages/${slug}`, { culture, tags: [tag.page(slug)] });
+  return apiGet<PageDetail>(`/pages/${slug}`, { culture, tags: [tag.page(slug)] }).then(splitBannerSlogan);
 }
 
 export function getCategories(culture: Locale) {
@@ -508,7 +536,10 @@ export function getCategories(culture: Locale) {
 
 /** 產品線頁的產品卡來自這支端點，而改產品只會送 `products`——不掛的話下架的產品會留在頁面上。 */
 export function getCategory(culture: Locale, slug: string) {
-  return apiGet<CategoryDetail>(`/categories/${slug}`, { culture, tags: [tag.category(slug), tag.products()] });
+  return apiGet<CategoryDetail>(`/categories/${slug}`, {
+    culture,
+    tags: [tag.category(slug), tag.products()],
+  }).then(splitBannerSlogan);
 }
 
 export function getProducts(
@@ -529,7 +560,10 @@ export function getSolutions(culture: Locale) {
 
 export function getSolution(culture: Locale, slug: string) {
   // `solutions` 標籤讓後台改客戶案例（一則可掛多個產業）時，一次刷新所有產業頁。
-  return apiGet<SolutionDetail>(`/solutions/${slug}`, { culture, tags: [tag.solutions(), tag.solution(slug)] });
+  return apiGet<SolutionDetail>(`/solutions/${slug}`, {
+    culture,
+    tags: [tag.solutions(), tag.solution(slug)],
+  }).then(splitBannerSlogan);
 }
 
 export function getTechnologies(culture: Locale) {

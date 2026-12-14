@@ -78,6 +78,7 @@ export default async function ProductLinePage({ params }: Params) {
           title={banner?.title ?? category.name ?? ''}
           description={banner?.subtitle ?? category.summary ?? undefined}
           image={category.bannerImageUrl}
+          slogan={category.bannerSlogan}
         />
 
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '8px clamp(24px, 5vw, 80px) 0' }}>

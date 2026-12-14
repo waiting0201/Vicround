@@ -64,6 +64,7 @@ export default async function SustainabilityPage({ params }: Params) {
           title={page.bannerTitle ?? page.title ?? ''}
           description={page.bannerDescription ?? undefined}
           image={page.bannerImageUrl}
+          slogan={page.bannerSlogan}
         />
 
         {page.blocks.map((block, index) => (

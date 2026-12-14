@@ -73,6 +73,7 @@ export default async function ContactPage({ params }: Params) {
           title={page.bannerTitle ?? page.title ?? ''}
           description={page.bannerDescription ?? undefined}
           image={page.bannerImageUrl}
+          slogan={page.bannerSlogan}
         />
 
         {/* ============ 表單 + 直接聯絡 ============ */}

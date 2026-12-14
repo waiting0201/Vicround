@@ -20,7 +20,15 @@ import {
   SAMPLE_REQUEST_STATUS_OPTIONS,
   type Option,
 } from './enums';
-import { CATEGORY_BLOCKS, PAGE_LAYOUTS, SOLUTION_BLOCKS, type BlockLayout, type FieldCopy } from './page-layouts';
+import {
+  BANNER_SLOGAN,
+  BANNER_SLOGAN_ANCHOR,
+  CATEGORY_BLOCKS,
+  PAGE_LAYOUTS,
+  SOLUTION_BLOCKS,
+  type BlockLayout,
+  type FieldCopy,
+} from './page-layouts';
 
 /**
  * **後台的資料字典。**
@@ -407,7 +415,7 @@ const categories: ResourceDef = {
       type: 'media',
       scope: 'base',
       accept: IMAGE_ACCEPT, image: IMAGE_SPECS.banner,
-      hint: '這條產品線頁面（與底下各產品頁）最上方的大幅橫幅照片。留空時前台不顯示這條圖帶。',
+      hint: '這條產品線頁面（與底下各產品頁）最上方的大幅橫幅照片。字可以直接畫在圖裡，也可以上傳不含文字的圖，改在下方版塊的「橫幅標語」填寫；兩者擇一，否則字會重疊。留空時前台不顯示這條圖帶。',
     },
     SORT_FIELD,
   ],
@@ -586,7 +594,7 @@ const solutions: ResourceDef = {
       type: 'media',
       scope: 'base',
       accept: IMAGE_ACCEPT, image: IMAGE_SPECS.banner,
-      hint: '這個產業頁面最上方的大幅橫幅照片。留空時前台不顯示這條圖帶。',
+      hint: '這個產業頁面最上方的大幅橫幅照片。字可以直接畫在圖裡，也可以上傳不含文字的圖，改在下方版塊的「橫幅標語」填寫；兩者擇一，否則字會重疊。留空時前台不顯示這條圖帶。',
     },
     {
       name: 'categoryIds',
@@ -627,6 +635,8 @@ const solutions: ResourceDef = {
     blockCollection(
       '產業頁由上而下的區塊，只能修改文字與卡片、數字。客戶案例來自「客戶案例」；頁尾的「其他產業」列出其餘解決方案。',
       (_owner, item) => {
+        // 橫幅標語與橫幅同是 hero 類型，先以 anchor 認出來
+        if (item.anchor === BANNER_SLOGAN_ANCHOR) return blockLayout(BANNER_SLOGAN);
         const layout = blockLayout(SOLUTION_BLOCKS[String(item.blockType ?? '')]);
         // 同一頁可能有兩個同類型的版塊（Acoustic 有兩個卡片區），名稱後面帶上它自己的標題才分得出來
         const translations = (item.translations ?? {}) as Record<string, Record<string, unknown> | undefined>;

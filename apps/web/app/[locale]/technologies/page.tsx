@@ -74,6 +74,7 @@ export default async function TechnologiesPage({ params }: Params) {
           title={page.bannerTitle ?? page.title ?? ''}
           description={page.bannerDescription ?? undefined}
           image={page.bannerImageUrl}
+          slogan={page.bannerSlogan}
         />
 
         {/* ============ 核心製程 ============ */}

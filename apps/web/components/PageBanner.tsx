@@ -1,3 +1,7 @@
+import type { ContentBlock } from '@/lib/content-api';
+import { segments } from './HomeHero';
+import { Icon } from './Icon';
+
 /**
  * 內頁頁首 —— 逐項對照 `mockup/Rounded Design/PageBanner.dc.html`。
  *
@@ -7,18 +11,29 @@
  * **不顯示尺寸提示標籤**——那是設計稿給設計師看的標記，印在客戶的正式頁面上會被當成
  * bug。banner 圖只來自 CMS 的 `MediaAssets`。
  * </p>
+ *
+ * <p>
+ * **底圖與文字可以分開**（2026-12-14，比照首頁的 `HomeHero`）：`slogan` 是後台的「橫幅標語」
+ * 版塊（anchor `banner-slogan`），有填就以 HTML 疊在圖上——可翻譯、可在後台改，手機上不會跟著
+ * 圖縮成看不見的小字。沒填（圖裡已經畫了字）就只顯示圖，與原本相同。
+ * 欄位對應（後台說明見 `apps/admin/src/lib/page-layouts.ts` 的 `BANNER_SLOGAN`）：`title` 第一行
+ * 白字、`subtitle`＋`body` 第二行白字＋紫字、`eyebrow` 標語下方一句、`footNote` 一排短句
+ * （| 分隔，最後一項紫色）、`items` 右下角的特色（圖示＋文字）。標語是 `<p>`：H1 是圖帶下方的大標。
+ * </p>
  */
 export function PageBanner({
   eyebrow,
   title,
   description,
   image,
+  slogan,
   tone = 'dark',
 }: {
   eyebrow: string;
   title: string;
   description?: string;
   image?: string | null;
+  slogan?: ContentBlock | null;
   tone?: 'dark' | 'light';
 }) {
   const light = tone === 'light';
@@ -39,7 +54,11 @@ export function PageBanner({
     <section
       style={{ fontFamily: "'Geologica', 'GenYoGothic TW', 'Noto Sans TC', system-ui, sans-serif" }}
     >
-      {image && <div style={bannerStyle} role="img" aria-label={title} />}
+      {image && (slogan && hasSloganCopy(slogan) ? (
+        <BannerWithSlogan image={image} slogan={slogan} />
+      ) : (
+        <div style={bannerStyle} role="img" aria-label={title} />
+      ))}
 
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 clamp(24px, 5vw, 80px)' }}>
         <div style={{ padding: 'clamp(32px, 4vw, 48px) 0 clamp(8px, 1vw, 16px)' }}>
@@ -92,5 +111,65 @@ export function PageBanner({
         </div>
       </div>
     </section>
+  );
+}
+
+function hasSloganCopy(slogan: ContentBlock) {
+  return Boolean(
+    slogan.title ||
+      slogan.subtitle ||
+      slogan.body ||
+      slogan.eyebrow ||
+      segments(slogan.footNote).length ||
+      slogan.items.some((item) => item.title),
+  );
+}
+
+/** 橫幅圖＋疊在上面的標語；版型在 `app/globals.css` 的 `.vr-banner`。 */
+function BannerWithSlogan({ image, slogan }: { image: string; slogan: ContentBlock }) {
+  const steps = segments(slogan.footNote);
+  const features = slogan.items.filter((item) => item.title);
+
+  return (
+    <div className="vr-banner">
+      {/* 字已經是 HTML，圖只是裝飾，不需要替代文字 */}
+      <div className="vr-banner-art" style={{ backgroundImage: `url('${image}')` }} aria-hidden="true" />
+
+      <div className="vr-banner-copy">
+        <div className="vr-banner-lead">
+          {(slogan.title || slogan.subtitle || slogan.body) && (
+            <p className="vr-banner-slogan">
+              {slogan.title && <span className="vr-hero-line">{slogan.title}</span>}{' '}
+              {(slogan.subtitle || slogan.body) && (
+                <span className="vr-hero-line">
+                  {slogan.subtitle} <span className="vr-hero-accent">{slogan.body}</span>
+                </span>
+              )}
+            </p>
+          )}
+          {slogan.eyebrow && <p className="vr-banner-tagline">{slogan.eyebrow}</p>}
+          {steps.length > 0 && (
+            <p className="vr-banner-steps">
+              {steps.map((step, index) => (
+                <span key={step} className={index === steps.length - 1 ? 'vr-hero-accent' : undefined}>
+                  {step}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+
+        {features.length > 0 && (
+          <ul className="vr-banner-features">
+            {features.map((item, index) => (
+              <li key={`${item.title}-${index}`}>
+                {item.iconName && <Icon name={item.iconName} size={40} strokeWidth={1.25} />}
+                <span>{item.title}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }

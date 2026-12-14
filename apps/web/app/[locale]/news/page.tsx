@@ -88,6 +88,7 @@ export default async function NewsPage({ params }: Params) {
           title={page.bannerTitle ?? page.title ?? ''}
           description={page.bannerDescription ?? undefined}
           image={page.bannerImageUrl}
+          slogan={page.bannerSlogan}
         />
 
         {/* ============ 最新消息 ============ */}

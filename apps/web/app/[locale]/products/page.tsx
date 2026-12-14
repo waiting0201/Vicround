@@ -58,6 +58,7 @@ export default async function ProductsPage({ params }: Params) {
           title={page.bannerTitle ?? page.title ?? ''}
           description={page.bannerDescription ?? undefined}
           image={page.bannerImageUrl}
+          slogan={page.bannerSlogan}
         />
 
         {/* ============ 三張分類卡 ============ */}

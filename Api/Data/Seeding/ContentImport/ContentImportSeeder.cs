@@ -39,9 +39,59 @@ public sealed partial class ContentImportSeeder(VicRoundDbContext db, ILogger<Co
         // 敘事型頁面的 banner / CTA / 版塊。
         await ImportPagesAsync(source, cancellationToken);
 
+        await EnsureBannerSloganBlocksAsync(cancellationToken);
+
         var summary = string.Join("、", counters.OrderBy(c => c.Key).Select(c => $"{c.Key} {c.Value}"));
         logger.LogInformation("內容匯入完成 —— 新增 {Summary}（已存在的一律略過）。",
             summary.Length == 0 ? "0 列" : summary);
+    }
+
+    /// <summary>
+    /// 疊在內頁橫幅圖上的標語版塊（anchor <c>banner-slogan</c>，apps/web/components/PageBanner.tsx）：
+    /// 首頁以外的每個頁面、三條產品線、每個產業頁各一個，<b>預設空白</b>——現行的橫幅圖把字畫在圖裡，
+    /// 換成無字圖後才由編輯者在後台填。後台不能自行新增版塊，所以由這裡補。只補缺，不覆寫。
+    /// </summary>
+    private async Task EnsureBannerSloganBlocksAsync(CancellationToken cancellationToken)
+    {
+        const string anchor = "banner-slogan";
+
+        var pageIds = await db.Pages
+            .Where(p => p.Slug != "home" && !p.Blocks.Any(b => b.Anchor == anchor))
+            .Select(p => p.Id)
+            .ToListAsync(cancellationToken);
+        var categoryIds = await db.Categories
+            .Where(c => c.ParentId == null && !db.ContentBlocks.Any(b => b.OwnerCategoryId == c.Id && b.Anchor == anchor))
+            .Select(c => c.Id)
+            .ToListAsync(cancellationToken);
+        var solutionIds = await db.Solutions
+            .Where(s => !db.ContentBlocks.Any(b => b.OwnerSolutionId == s.Id && b.Anchor == anchor))
+            .Select(s => s.Id)
+            .ToListAsync(cancellationToken);
+
+        ContentBlock Blank(Action<ContentBlock> setOwner)
+        {
+            var block = new ContentBlock
+            {
+                BlockType = BlockType.Hero,
+                Anchor = anchor,
+                Tone = BlockTone.Dark,
+                Status = ContentStatus.Published,
+                // 排在最前面：後台版塊清單由上而下對照頁面，標語在橫幅上
+                SortOrder = -1,
+                PublishedAt = DateTime.UtcNow,
+            };
+            AddBilingual(block.Translations, culture => new ContentBlockTranslation { Culture = culture });
+            setOwner(block);
+            return block;
+        }
+
+        db.ContentBlocks.AddRange(pageIds.Select(id => Blank(b => b.OwnerPageId = id)));
+        db.ContentBlocks.AddRange(categoryIds.Select(id => Blank(b => b.OwnerCategoryId = id)));
+        db.ContentBlocks.AddRange(solutionIds.Select(id => Blank(b => b.OwnerSolutionId = id)));
+        Count("橫幅標語版塊", pageIds.Count + categoryIds.Count + solutionIds.Count);
+
+        await db.SaveChangesAsync(cancellationToken);
+        db.ChangeTracker.Clear();
     }
 
     private void Count(string what, int n = 1)

@@ -88,7 +88,39 @@ const BANNER: Partial<Record<PageTextField, FieldCopy>> = {
   },
 };
 
-const BANNER_IMAGE: FieldCopy = { label: '橫幅背景圖', hint: '頁面最上方橫幅的照片。留空時前台不顯示這條圖帶，只留標題與說明。' };
+const BANNER_IMAGE: FieldCopy = {
+  label: '橫幅背景圖',
+  hint: '頁面最上方橫幅的照片。字可以直接畫在圖裡，也可以上傳不含文字的圖（左側約四成留深色空白），改在下方「橫幅標語」版塊填寫；兩者擇一，否則字會重疊。留空時前台不顯示這條圖帶與標語，只留標題與說明。',
+};
+
+/**
+ * 疊在橫幅圖上的標語（anchor `banner-slogan`，`apps/web/components/PageBanner.tsx`）。
+ * 固定頁面、三條產品線、七個產業頁都有一個，預設空白。
+ */
+export const BANNER_SLOGAN_ANCHOR = 'banner-slogan';
+
+export const BANNER_SLOGAN: BlockLayout = {
+  name: '橫幅標語（疊在橫幅圖上的字）',
+  note: '疊在「橫幅背景圖」左側，手機版改壓在圖的下方。圖裡已經有字時請全部留空，只顯示圖；沒有橫幅圖時這些字也不會顯示。',
+  fields: {
+    title: { label: '標語第一行', hint: '白色大字，例如 Optical。' },
+    subtitle: { label: '標語第二行：白字', hint: '第二行整行是紫字時留空。' },
+    body: { label: '標語第二行：紫字', hint: '接在白字後面，例如 Film.', plainText: true },
+    eyebrow: { label: '標語下方一句', hint: '白色小字，例如 Invisible. By design.' },
+    footNote: { label: '一排短句', hint: '用 | 分隔，最後一項顯示成紫色，例如 Ideate. | Explore. | Engineer. | Deliver' },
+  },
+  items: {
+    label: '右下角特色',
+    noun: '個特色',
+    fields: {
+      iconName: {
+        label: '圖示',
+        hint: 'Lucide 圖示名稱，例如 eye、sun、fingerprint、sun-dim、recycle、grid-3x3、cog、earth、droplet、wind、gauge、audio-waveform。',
+      },
+      title: { label: '文字', hint: '圖示下方的小字，例如 High Clarity。' },
+    },
+  },
+};
 
 const PAGE_CTA: Partial<Record<PageTextField, FieldCopy>> = {
   ctaEyebrow: { label: '頁尾行動呼籲：眉標', hint: '頁面最底部「聯絡我們」區塊標題上方的小字。' },
@@ -373,11 +405,17 @@ export const PAGE_LAYOUTS: Record<string, PageLayout> = {
   }),
 };
 
+// 有橫幅圖的固定頁面都加上「橫幅標語」（首頁另有自己的「主視覺標語」）。
+for (const [slug, layout] of Object.entries(PAGE_LAYOUTS)) {
+  if (slug !== 'home' && layout.heroImage) layout.blocks[BANNER_SLOGAN_ANCHOR] = BANNER_SLOGAN;
+}
+
 /**
  * 產品線頁（`/products/{category}`）。三條產品線共用同一個版型，版塊以 anchor 對應。
  * 前台找概覽、產品系列、頁尾 CTA 時用的是 blockType，但三條線的 anchor 都一致（seed 決定）。
  */
 export const CATEGORY_BLOCKS: Record<string, BlockLayout> = {
+  [BANNER_SLOGAN_ANCHOR]: BANNER_SLOGAN,
   banner: {
     name: '橫幅',
     note: '橫幅背景圖在上方「基本資料」的「主視覺」。',

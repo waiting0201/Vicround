@@ -988,6 +988,133 @@ button:focus-visible > .vr-yt-play {
 }
 
 /*
+ * 內頁橫幅（components/PageBanner.tsx）：底圖與標語分開，比照首頁主視覺（2026-12-14）。
+ * 寬螢幕維持 16:3 圖帶，字用 cqw 跟著圖帶等比縮放；尺寸量自客戶原本畫在圖裡的字
+ * （產品線橫幅：左側大標＋一句標語、右下四個特色圖示）。
+ * < 900px 圖帶改高、焦點移到右側材質，字貼齊底部加漸層，字級不再跟著圖縮小。
+ */
+.vr-banner {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #0a0a12;
+}
+.vr-banner-art {
+  aspect-ratio: 16 / 3;
+  background: center center / cover no-repeat;
+}
+.vr-banner-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6cqw 3cqw 0 4cqw;
+  color: #ffffff;
+}
+.vr-banner-copy p {
+  margin: 0;
+}
+.vr-banner-slogan {
+  font: 600 4.1cqw/1.06 'Geologica', 'GenYoGothic TW', sans-serif;
+}
+.vr-banner-tagline {
+  font: 400 max(13px, 1.4cqw)/1.4 'Geologica', 'GenYoGothic TW', sans-serif;
+}
+.vr-banner-slogan + .vr-banner-tagline {
+  margin-top: 0.9cqw;
+}
+.vr-banner-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 2.2em;
+  font: 400 max(13px, 1.25cqw)/1.4 'Geologica', 'GenYoGothic TW', sans-serif;
+}
+.vr-banner-lead > * + .vr-banner-steps {
+  margin-top: 1.4cqw;
+}
+.vr-banner-features {
+  align-self: flex-end;
+  display: flex;
+  margin: 0 0 2.1cqw;
+  padding: 0;
+  list-style: none;
+}
+.vr-banner-features li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqw;
+  width: 6.8cqw;
+  font: 400 max(10px, 0.7cqw)/1.3 'Geologica', 'GenYoGothic TW', sans-serif;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+.vr-banner-features li + li {
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+}
+.vr-banner-features svg {
+  width: 2.9cqw;
+  height: 2.9cqw;
+  color: #ffffff;
+}
+
+@media (max-width: 899px) {
+  .vr-banner-art {
+    aspect-ratio: auto;
+    height: min(100vw, 60svh);
+    /* 光束起點約在圖寬四成處，右側是材質；手機只看得到一段，取右側 */
+    background-position: 78% center;
+  }
+  .vr-banner-copy {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 20px;
+    padding: 24px clamp(24px, 5vw, 80px) 24px;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.88) 0%,
+      rgba(0, 0, 0, 0.6) 40%,
+      rgba(0, 0, 0, 0) 72%
+    );
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+  }
+  .vr-banner-slogan {
+    font-size: clamp(2rem, 10cqw, 3.5rem);
+  }
+  .vr-banner-tagline,
+  .vr-banner-steps {
+    font-size: 1rem;
+  }
+  .vr-banner-slogan + .vr-banner-tagline {
+    margin-top: 10px;
+  }
+  .vr-banner-lead > * + .vr-banner-steps {
+    margin-top: 14px;
+  }
+  .vr-banner-steps {
+    gap: 0.4em 1.2em;
+  }
+  .vr-banner-features {
+    align-self: stretch;
+    margin: 0;
+  }
+  .vr-banner-features li {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    gap: 6px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .vr-banner-features svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/*
  * 文章頁（components/ArticleView.tsx，2026-12-10 工程需求）：
  * 側欄在左、頂端與主圖切齊，目錄下方接延伸閱讀；側欄整塊 sticky，太長就在側欄內捲動。
  * < 1024px 側欄目錄改成右側中間的浮動圓鈕（ArticleTocDrawer），延伸閱讀排到內文後面。

@@ -169,6 +169,7 @@ export default async function SolutionPage({ params }: Params) {
           title={banner?.title ?? solution.name ?? ''}
           description={banner?.subtitle ?? solution.summary ?? undefined}
           image={solution.bannerImageUrl}
+          slogan={solution.bannerSlogan}
         />
 
         {/* ============ 課題 ============ */}
