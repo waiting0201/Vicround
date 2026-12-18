@@ -86,14 +86,15 @@ mockup 新增 `product-detail.dc.html`（6 個產品可切換），三個產品�
   目錄下方**（最多 3 篇，縮圖＋標題，底部那區拿掉）；< 1024px 側欄目錄改右側中間浮動圓鈕＋右側滑出抽屜
   （`ArticleTocDrawer`），延伸閱讀排到內文後。`/news` 只換主圖位置，展會資訊側欄仍在右、「更多新聞」仍在底部。
 
-**後台「網站設定」→ 資料備份**（2026-12-18，**尚未上正式站**）：只有 Admin 看得到。按「建立備份」只排隊，
+**後台「網站設定」→ 資料備份**（2026-12-18，**已上正式站**）：只有 Admin 看得到。按「建立備份」只排隊，
 `BackupFunction`（Timer，每分鐘）在背景把整個資料庫（每張表一個 JSON，含 migration 歷史）與 `public-media`、
 `member-documents` 的原檔串流打包進私有容器 `backups`，完成後以 15 分鐘 SAS 直接從 Blob 下載；只留最近 5 份。
 只做匯出、不做還原。已在本機獨立的測試資料庫與 Azurite 上逐項驗收（queued→done、下載標頭與檔名、manifest
 80 張表筆數與 `COUNT(*)` 全數一致、圖片／PDF 逐位元組相同、409／401／Editor 403、竄改 SAS 403、第 6 份起
 刪最舊並連 zip 刪除、逾時 2 小時不擋下一次、快照與非快照兩條路徑）。規格見
-[docs/cms-api.md](docs/cms-api.md)。上線：部署 API 與後台；確認 `ConnectionStrings:BlobStorage` 帶 `AccountKey`，
-並為 `backups/` 加 30 天 lifecycle 規則（[docs/azure-deployment.md](docs/azure-deployment.md)「資料備份」）。
+[docs/cms-api.md](docs/cms-api.md)。正式站（2026-12-18）：API 與後台已部署，`BackupFunction` 已註冊，
+`ConnectionStrings:BlobStorage` 帶 `AccountKey`，`stvicroundprod` 已建 `backups/` 的 30 天 lifecycle 規則
+（[docs/azure-deployment.md](docs/azure-deployment.md)「資料備份」）。**剩下**：管理員在正式站後台建一份備份並下載確認。
 
 **前台會員區已整段隱藏**（2026-09-15）：環境變數 `NEXT_PUBLIC_MEMBERS_ENABLED`（repo 變數 `MEMBERS_ENABLED`，`apps/web/lib/features.ts`，
 **預設關閉**）——Header 的會員鈕不渲染、`llms.txt` 不提會員區、需要登入的下載改指向聯絡我們，

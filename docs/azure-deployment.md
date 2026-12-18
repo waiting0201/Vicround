@@ -133,7 +133,8 @@ markup is served.
   2 小時後在後台顯示為失敗，不會擋住下一次。
 - **不要改用 QueueTrigger**：`Microsoft.Azure.Functions.Worker.Extensions.Storage.Queues` 5.4.0～5.5.6
   會讓 Core Tools 4.8.0 的 host 起不來（姊妹專案 NTI 實測）。
-- **建議加一條 lifecycle 規則當第二道防線**：程式只留最近 5 份，但清理失敗時舊 zip 會留著。
+- **lifecycle 規則當第二道防線**（✅ 2026-12-18 已在 `stvicroundprod` 建立 `expire-backups-30d`；
+  建立前該帳戶沒有任何規則）：程式只留最近 5 份，但清理失敗時舊 zip 會留著。
   30 天自動刪除（`jobs/` 狀態檔一起，免得清單出現指向已刪 zip 的列）：
 
   ```bash
@@ -289,8 +290,9 @@ gh workflow run web.yml --ref master          # build-time 變數，必須重新
 
 ## Go-live checklist
 
-- [ ] `ConnectionStrings:BlobStorage` 帶 `AccountKey`；後台「網站設定」建一份備份並下載成功；
-      `stvicroundprod` 加上 `backups/` 的 30 天 lifecycle 規則（見「資料備份」）。
+- [x] `ConnectionStrings:BlobStorage` 帶 `AccountKey`（2026-12-18 確認）；`stvicroundprod` 已有
+      `backups/` 的 30 天 lifecycle 規則 `expire-backups-30d`（2026-12-18 建立）。
+- [ ] 後台「網站設定」建一份備份並下載成功（zip 內含個資，由管理員自己按）。
 
 - [ ] DNS `www.vicround.com` → SWA custom domain; SWA-managed TLS validated; apex redirect set.
 - [ ] Every legacy `*.html` / `/store/*` URL 301s to its `/{locale}/...` equivalent (verify
