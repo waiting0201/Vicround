@@ -94,6 +94,7 @@ services.AddSingleton(new BlobServiceClient(
     ?? configuration["VICROUND_BLOB_CONNECTION"]
     ?? "UseDevelopmentStorage=true"));
 services.AddSingleton<IMediaStorage, BlobMediaStorage>();
+services.AddSingleton<IBackupBlobStore, BackupBlobStore>();
 
 // ── Scoped：碰 DbContext / IDbConnection 的一律 Scoped，沒有例外
 services.AddScoped<BootstrapSeeder>();
@@ -120,6 +121,7 @@ services.AddScoped<IInquiryNotifier, InquiryNotifier>();
 services.AddScoped<ISampleRequestNotifier, SampleRequestNotifier>();
 services.AddScoped<IAdminCrudService, AdminCrudService>();
 services.AddScoped<IRevalidationService, RevalidationService>();
+services.AddScoped<BackupService>();
 services.AddScoped<HealthHandler>();
 services.AddScoped<CatalogHandler>();
 services.AddScoped<SolutionHandler>();
@@ -134,6 +136,7 @@ services.AddScoped<AdminAuthHandler>();
 services.AddScoped<AdminContentHandler>();
 services.AddScoped<AdminMediaHandler>();
 services.AddScoped<AdminActionHandler>();
+services.AddScoped<AdminBackupHandler>();
 services.AddScoped<AccountAuthHandler>();
 services.AddScoped<AccountDownloadsHandler>();
 services.AddScoped<AccountSampleRequestsHandler>();

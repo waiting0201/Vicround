@@ -479,6 +479,20 @@ Admin API 也沒有 `navigation` 單元。資料仍在 `NavigationItems`（由 `
 為主，資料表有值時優先）與 `privacy.policyVersion`（隱私權改版時一起改）。SEO 預設、GTM、
 公司資訊幾個鍵從來沒接上前台；前台的預設值在 `apps/web/lib/site.ts`。
 
+### 5.7.1 「網站設定」頁（2026-12-18）：只放超管的站台操作，不是 `SiteSettings`
+
+側欄「站台」區的「網站設定」（`/settings`，`adminOnly`）**不是**上面拿掉的 `SiteSettings` 編輯畫面，
+也不是 `resources.ts` 的 CRUD 單元（`menu.ts` 的 `STANDALONE_TYPES`，路由在 `App.tsx` 另外登記）。
+它放「整個網站層級、只有系統管理員能做」的操作，目前只有**資料備份**（`components/BackupCard.tsx`）：
+
+- 一張卡片：說明、紅色警語（`--danger-50` 底，內含個資與密碼雜湊）、「建立備份」主要按鈕、清單表格。
+- 狀態徽章：`queued`→`neutral`「排隊中」／`running`→`info`「產生中」／`done`→`success`「完成」／
+  `failed`→`danger`「失敗」（游標停在徽章上看原因，內容欄也直接列出）。
+- 建立時間固定以**台北時間**顯示（`formatTaipeiDateTime`），與下載檔名一致，不隨看的人的電腦時區變。
+- 有排隊中或產生中的工作時按鈕停用，並每 3 秒輪詢；都結束就停止輪詢。
+- 下載先拿 15 分鐘 SAS，再用 `<a href>` 讓瀏覽器直接從 Blob 下載——不用 `fetch` 收 blob。
+- Editor 打開網址時顯示「權限不足」的空狀態，不顯示一張只會 403 的卡片。
+
 ### 5.8 型別 C 的補充：`redirects` 的碰撞提示
 
 `redirects` 抽屜的 `FromPath` 欄位在**其他任何實體改 slug 時是唯讀新增來源**

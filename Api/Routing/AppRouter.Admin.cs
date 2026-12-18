@@ -151,6 +151,10 @@ public sealed partial class AppRouter
             ("POST",           ["admin", "users", ..])     => PermissionCodes.UsersEdit,
             ("PUT" or "PATCH", ["admin", "users", ..]) => PermissionCodes.UsersEdit,
             ("DELETE",         ["admin", "users", ..]) => PermissionCodes.UsersDelete,
+
+            // 網站設定不是 CRUD 單元：只登記實際存在的方法，其餘（PUT／DELETE…）照樣預設拒絕。
+            ("GET",  ["admin", "settings", ..]) => PermissionCodes.SettingsView,
+            ("POST", ["admin", "settings", ..]) => PermissionCodes.SettingsEdit,
             _ => DenySentinel,
         };
 
@@ -171,6 +175,13 @@ public sealed partial class AppRouter
             ("POST", ["admin", "members", var memberId, var action]) => Nullable(adminAction.MemberAsync(req, memberId, action)),
             ("PUT", ["admin", "sample-requests", var requestId, "status"]) =>
                 Nullable(adminAction.SampleRequestStatusAsync(req, requestId)),
+
+            // 網站設定 → 資料備份。必須排在下面的通用 CRUD 之前，否則會被 [admin, type, id] 吃掉。
+            ("GET", ["admin", "settings", "backups"]) => Nullable(adminBackup.ListAsync(req)),
+            ("POST", ["admin", "settings", "backups"]) => Nullable(adminBackup.CreateAsync(req)),
+            ("GET", ["admin", "settings", "backups", var backupId, "link"]) => Nullable(adminBackup.LinkAsync(req, backupId)),
+            // settings 底下沒有其他資源；不讓它落進通用 CRUD 去找一個叫 settings 的單元。
+            (_, ["admin", "settings", ..]) => Task.FromResult<IActionResult?>(null),
 
             // 27 個單元共用同一組 CRUD（AdminResources 的登記表）。
             ("GET", ["admin", var type]) => Nullable(adminContent.ListAsync(req, type)),

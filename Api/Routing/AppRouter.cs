@@ -29,6 +29,7 @@ public sealed partial class AppRouter(
     AdminContentHandler adminContent,
     AdminMediaHandler adminMedia,
     AdminActionHandler adminAction,
+    AdminBackupHandler adminBackup,
     ArticleHandler articles,
     ResourceHandler resources,
     TechnologyHandler technologies,

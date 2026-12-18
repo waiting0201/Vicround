@@ -422,6 +422,112 @@ function mockYouTube(url: string): Record<string, unknown> | null {
   return row;
 }
 
+/* -------------------------------------------------------------------------
+ * 資料備份（`/settings/backups`）
+ * ----------------------------------------------------------------------- */
+
+type MockBackup = {
+  id: string;
+  status: 'queued' | 'running' | 'done' | 'failed';
+  createdAt: string;
+  startedAt?: string;
+  finishedAt?: string;
+  createdByName?: string;
+  sizeBytes?: number;
+  tableCount?: number;
+  rowCount?: number;
+  fileCount?: number;
+  error?: string;
+};
+
+const hexId = () =>
+  Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+const backups: MockBackup[] = [
+  {
+    id: hexId(),
+    status: 'done',
+    createdAt: daysAgo(1),
+    startedAt: daysAgo(1),
+    finishedAt: daysAgo(1),
+    createdByName: '系統管理員（模擬）',
+    sizeBytes: 187_654_321,
+    tableCount: 74,
+    rowCount: 12_843,
+    fileCount: 412,
+  },
+  {
+    id: hexId(),
+    status: 'failed',
+    createdAt: daysAgo(3),
+    startedAt: daysAgo(3),
+    finishedAt: daysAgo(3),
+    createdByName: '系統管理員（模擬）',
+    error: 'ConnectionStrings:BlobStorage 沒有帳戶金鑰（AccountKey），無法簽發備份下載連結。',
+  },
+];
+
+/**
+ * 模擬背景工作的進度：排隊 4 秒、產生 8 秒後完成——長到看得見輪詢在動，短到不必乾等。
+ * 真後端是每分鐘一次的 Timer，按下去最多約一分鐘才開始。
+ */
+function advanceBackups() {
+  const now = Date.now();
+  for (const job of backups) {
+    const age = now - new Date(job.createdAt).getTime();
+    if (job.status === 'queued' && age > 4_000) {
+      job.status = 'running';
+      job.startedAt = new Date().toISOString();
+    }
+    if (job.status === 'running' && age > 12_000) {
+      Object.assign(job, {
+        status: 'done',
+        finishedAt: new Date().toISOString(),
+        sizeBytes: 190_112_004,
+        tableCount: 74,
+        rowCount: 12_861,
+        fileCount: 415,
+      });
+    }
+  }
+}
+
+/** 空的 zip（只有結尾目錄），讓下載按鈕在模擬模式下也真的存得出一個檔案。 */
+const EMPTY_ZIP = 'data:application/zip;base64,UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==';
+
+function mockBackups(method: string, segments: string[], json: (data: unknown, status?: number) => Response) {
+  advanceBackups();
+  const [, , id, action] = segments;
+
+  if (method === 'GET' && !id) return json(backups);
+
+  if (method === 'POST' && !id) {
+    if (backups.some((job) => job.status === 'queued' || job.status === 'running')) {
+      return json({ detail: '已有一份備份正在產生，請等它完成。' }, 409);
+    }
+    const job: MockBackup = {
+      id: hexId(),
+      status: 'queued',
+      createdAt: new Date().toISOString(),
+      createdByName: ME.displayName,
+    };
+    backups.unshift(job);
+    // 與後端一致：只留最近 5 份已結束的。
+    const finished = backups.filter((item) => item.status === 'done' || item.status === 'failed');
+    for (const old of finished.slice(5)) backups.splice(backups.indexOf(old), 1);
+    return json(job);
+  }
+
+  if (method === 'GET' && id && action === 'link') {
+    const job = backups.find((item) => item.id === id && item.status === 'done');
+    return job
+      ? json({ url: EMPTY_ZIP, expiresAt: new Date(Date.now() + 15 * 60_000).toISOString() })
+      : json({ detail: '備份 不存在。' }, 404);
+  }
+
+  return json({ detail: `${method} /${segments.join('/')}` }, 404);
+}
+
 /**
  * 把一次 `fetch` 對應成一個假回應。路徑形狀刻意與 docs/cms-api.md 的
  * Admin API 完全一致，換成真後端時 `api.ts` 以外不需要改任何一行。
@@ -457,6 +563,8 @@ export async function mockFetch(path: string, init: RequestInit): Promise<Respon
     if (segments[1] === 'logout') return json(null, 204);
     return json({ accessToken: 'mock-access-token' });
   }
+
+  if (segments[0] === 'settings' && segments[1] === 'backups') return mockBackups(method, segments, json);
 
   if (method === 'POST' && segments[0] === 'media' && segments[1] === 'youtube') {
     const row = mockYouTube(String(body.url ?? ''));

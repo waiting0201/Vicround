@@ -23,6 +23,26 @@ const dateFormat = new Intl.DateTimeFormat('zh-Hant', {
   day: '2-digit',
 });
 
+/** 固定台北時間：資料備份的檔名用台北時間，畫面要對得上，不能隨看的人的電腦時區變。 */
+const taipeiDateTimeFormat = new Intl.DateTimeFormat('zh-Hant', {
+  timeZone: 'Asia/Taipei',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+export function formatTaipeiDateTime(value: unknown): string {
+  if (!value) return '—';
+  // 後端的 DateTime 是 UTC 但序列化時不一定帶 Z；沒有時區標記就當 UTC，否則會被當成本地時間差 8 小時。
+  const text = String(value);
+  const date = new Date(/[zZ]|[+-]\d{2}:\d{2}$/.test(text) ? text : `${text}Z`);
+  return Number.isNaN(date.getTime()) ? '—' : taipeiDateTimeFormat.format(date);
+}
+
 export function formatDateTime(value: unknown): string {
   if (!value) return '—';
   const date = new Date(String(value));

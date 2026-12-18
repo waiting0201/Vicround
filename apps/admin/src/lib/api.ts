@@ -295,3 +295,37 @@ export async function uploadMedia(
 export function addYouTubeMedia(url: string) {
   return apiFetch<AdminRow>('/media/youtube', { method: 'POST', body: JSON.stringify({ url }) });
 }
+
+/* -------------------------------------------------------------------------
+ * 網站設定 → 資料備份（`/settings/backups`，只有 Admin 打得到）
+ * ----------------------------------------------------------------------- */
+
+export type BackupStatus = 'queued' | 'running' | 'done' | 'failed';
+
+export type BackupJob = {
+  id: string;
+  status: BackupStatus;
+  createdAt: string;
+  startedAt?: string;
+  finishedAt?: string;
+  createdByName?: string;
+  sizeBytes?: number;
+  tableCount?: number;
+  rowCount?: number;
+  fileCount?: number;
+  error?: string;
+};
+
+export function listBackups() {
+  return apiFetch<BackupJob[]>('/settings/backups');
+}
+
+/** 只排隊、立刻回來；真正的打包由後端每分鐘一次的背景工作負責。已有進行中的工作時回 409。 */
+export function createBackup() {
+  return apiFetch<BackupJob>('/settings/backups', { method: 'POST' });
+}
+
+/** 15 分鐘有效的唯讀 SAS 網址。瀏覽器直接從 Blob 下載，不經過 API。 */
+export function getBackupLink(id: string) {
+  return apiFetch<{ url: string; expiresAt: string }>(`/settings/backups/${id}/link`);
+}

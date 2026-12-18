@@ -19,4 +19,11 @@ public static class TokenIssuers
 public static class Clock
 {
     public static DateTime UtcNow => DateTime.UtcNow;
+
+    /// <summary>台北時間（UTC+8，無日光節約）。IANA 名稱在 Linux／macOS 與 .NET 6+ 的 Windows 都認得。</summary>
+    private static readonly TimeZoneInfo Taipei = TimeZoneInfo.FindSystemTimeZoneById("Asia/Taipei");
+
+    /// <summary>UTC → 台北時間。只用在給人看的字串（檔名等），資料庫一律存 UTC。</summary>
+    public static DateTime ToTaipei(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Taipei);
 }

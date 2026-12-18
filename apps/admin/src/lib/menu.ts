@@ -73,6 +73,7 @@ export const MENU: MenuSection[] = [
     items: [
       { type: 'redirects', label: '轉址（301）', icon: 'arrow-up-down' },
       { type: 'users', label: '後台使用者', icon: 'users', adminOnly: true },
+      { type: 'settings', label: '網站設定', icon: 'settings', adminOnly: true },
     ],
   },
 ];
@@ -110,9 +111,21 @@ export const ALL_ITEMS: MenuItem[] = MENU.flatMap((section) => section.items);
  */
 const MENULESS_TYPES = ['media', 'business-domains', 'members', 'sample-requests'];
 
+/**
+ * 側欄有入口、但**不是** `RESOURCES` 裡的 CRUD 單元的畫面——路由在 `App.tsx` 另外登記。
+ *
+ * <p>
+ * `settings`：網站設定（目前只有資料備份，2026-12-18）。後端的權限碼是 `settings.*`，
+ * 只給 Admin。
+ * </p>
+ */
+export const STANDALONE_TYPES = ['settings'];
+
 /** 側欄與資料字典必須一一對應；對不起來就是有畫面連不到，開發時就要吵出來。 */
 if (import.meta.env.DEV) {
-  const missingScreen = ALL_ITEMS.filter((item) => !resourceOf(item.type)).map((item) => item.type);
+  const missingScreen = ALL_ITEMS.filter(
+    (item) => !resourceOf(item.type) && !STANDALONE_TYPES.includes(item.type),
+  ).map((item) => item.type);
   const missingMenu = RESOURCES.filter(
     (resource) =>
       !MENULESS_TYPES.includes(resource.type) && !ALL_ITEMS.some((item) => item.type === resource.type),

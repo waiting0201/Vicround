@@ -3,6 +3,7 @@ namespace VicRound.Api.Common;
 /// <summary>
 /// 後台權限碼。值域與 <c>apps/admin/src/lib/resources.ts</c> 的 28 個單元<b>逐字對應</b>，
 /// 不做單複數轉換——後台畫面、路由表與資料庫的角色設定必須是同一組字串。
+/// 例外是 <see cref="NonResourceUnits"/>（網站設定）：有權限碼、沒有 CRUD 單元。
 /// </summary>
 public static class PermissionCodes
 {
@@ -84,4 +85,14 @@ public static class PermissionCodes
     public const string UsersView = "users.view";
     public const string UsersEdit = "users.edit";
     public const string UsersDelete = "users.delete";
+
+    /// <summary>
+    /// 網站設定（目前只有資料備份，2026-12-18）。<b>不是 CRUD 單元</b>，所以沒有 <c>.delete</c>，
+    /// 也不在 <c>AdminResources</c>——見 <see cref="NonResourceUnits"/>。只給 Admin（超管）。
+    /// </summary>
+    public const string SettingsView = "settings.view";
+    public const string SettingsEdit = "settings.edit";
+
+    /// <summary>有權限碼、但不是 <c>AdminResources</c> 登記的 CRUD 單元。守門測試據此放行。</summary>
+    public static readonly string[] NonResourceUnits = ["settings"];
 }

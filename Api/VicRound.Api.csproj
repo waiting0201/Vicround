@@ -9,6 +9,9 @@
     <PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.1.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" Version="2.1.1" />
+    <!-- 資料備份的背景工作（BackupFunction）。不用 Storage.Queues：5.4.0～5.5.6 會把需要 .NET 10
+         Microsoft.Extensions.Options 的 SDK 拉進 host，Core Tools 4.8.0 整個 App 起不來（NTI 2026-12-18 實測）。 -->
+    <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" Version="4.3.1" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.ApplicationInsights" Version="2.51.0" />
     <!-- 必須 2.x：3.x 在 isolated worker 會 TypeLoadException（NTI docs/10 §2.3，Jabez 已驗證；
          本專案 2026-09-08 也實地撞到，worker 以 exit code 134 退出）。 -->
@@ -27,6 +30,10 @@
     <!-- 同上：SqlClient 與 IdentityModel.Tokens 帶進的 10.0.2 有 CVE-2026-128145（NU1903）。
          上游帶進 10.0.16 以上後即可拿掉。 -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- BackupService 的判斷邏輯（逾時、保留份數、壓縮等級）是 internal static，給測試直接驗。 -->
+    <InternalsVisibleTo Include="VicRound.Api.Tests" />
   </ItemGroup>
   <ItemGroup>
     <!-- C 層匯入的來源：客戶確認稿（database.md §18.1）。跟著 build 複製，

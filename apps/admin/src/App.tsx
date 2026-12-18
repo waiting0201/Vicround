@@ -18,6 +18,7 @@ import { OrderedScreen } from '@/screens/OrderedScreen';
 import { RedirectsScreen } from '@/screens/RedirectsScreen';
 import { SampleRequestDetail } from '@/screens/SampleRequestDetail';
 import { SampleRequestsScreen } from '@/screens/SampleRequestsScreen';
+import { SettingsScreen } from '@/screens/SettingsScreen';
 
 /**
  * 後台路由。`basename` 是 `/admin` —— 後台掛在公開站底下，
@@ -85,6 +86,8 @@ const router = createBrowserRouter(
           element: <Shell />,
           children: [
             { index: true, element: <Navigate to={`/${HOME_PATH}`} replace /> },
+            // 不是 CRUD 單元的獨立畫面（menu.ts 的 STANDALONE_TYPES）。
+            { path: '/settings', element: <SettingsScreen /> },
             ...RESOURCES.flatMap((resource) => {
               const detail = detailElement(resource);
               return [

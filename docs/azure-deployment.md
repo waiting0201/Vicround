@@ -116,6 +116,43 @@ markup is served.
   private endpoint only once on a VNet-capable Functions plan). Connect with a least-privilege
   SQL login.
 
+## 資料備份（後台「網站設定」，2026-12-18）
+
+後台按「建立備份」只寫一個狀態檔，真正的打包由 **`BackupFunction`（Timer，每分鐘一次）** 在背景跑，
+把整個資料庫（JSON）與 `public-media`、`member-documents` 的原檔串流寫進私有容器 **`backups`**。
+規格見 [cms-api.md](cms-api.md)「網站設定 → 資料備份」。部署上要注意：
+
+- ⚠️ **`ConnectionStrings:BlobStorage` 必須帶 `AccountKey`。** 下載連結是 Function 自己簽的 SAS；
+  改用受控識別或 SAS 形式的連線字串時簽不出來，`/link` 會回 500，訊息寫明「沒有帳戶金鑰」。
+  日後若要拿掉帳戶金鑰，得把 `BackupBlobStore.CreateReadLink` 改成 user delegation key。
+- **`backups` 容器第一次備份時自動建立，存取層級為私有**，不要改成公開——zip 內含會員個資與密碼雜湊。
+- **Timer 需要 `AzureWebJobsStorage`**（單例鎖放在那裡）。Flex Consumption 本來就要求這個設定；
+  本機 `local.settings.json` 指向 Azurite 即可。排程寫死在程式裡（`0 */1 * * * *`），沒有對應的 app setting。
+- **`host.json` 的 `functionTimeout` 是 `01:00:00`。** 這是整個 App 的上限（包含 HTTP，但 HTTP 仍會在
+  約 230 秒被前端負載平衡切斷，不受影響）。備份超過 1 小時會被砍；狀態檔停在 running，
+  2 小時後在後台顯示為失敗，不會擋住下一次。
+- **不要改用 QueueTrigger**：`Microsoft.Azure.Functions.Worker.Extensions.Storage.Queues` 5.4.0～5.5.6
+  會讓 Core Tools 4.8.0 的 host 起不來（姊妹專案 NTI 實測）。
+- **建議加一條 lifecycle 規則當第二道防線**：程式只留最近 5 份，但清理失敗時舊 zip 會留著。
+  30 天自動刪除（`jobs/` 狀態檔一起，免得清單出現指向已刪 zip 的列）：
+
+  ```bash
+  az storage account management-policy create -g VicRoundUS --account-name stvicroundprod --policy '{
+    "rules": [{
+      "name": "expire-backups-30d", "enabled": true, "type": "Lifecycle",
+      "definition": {
+        "filters": { "blobTypes": ["blockBlob"], "prefixMatch": ["backups/"] },
+        "actions": { "baseBlob": { "delete": { "daysAfterModificationGreaterThan": 30 } } }
+      }
+    }]
+  }'
+  ```
+
+  ⚠️ `management-policy create` 會**整份取代**帳戶既有的規則；先用
+  `az storage account management-policy show` 看有沒有別的規則，有的話合併後再送。
+- Azure SQL 預設開啟 `ALLOW_SNAPSHOT_ISOLATION`，備份會在同一個快照裡讀完所有表
+  （manifest 的 `consistentSnapshot: true`）。Basic 5 DTU 下讀完整個資料庫約數秒，不必另排離峰時段。
+
 ## 寄信（會員信與詢問單通知）
 
 全部的交易信都走 **SMTP**（`Api/Services/IEmailSender.cs`）。押在 SMTP 而不是
@@ -251,6 +288,9 @@ gh workflow run web.yml --ref master          # build-time 變數，必須重新
   traffic stays on cached HTML.
 
 ## Go-live checklist
+
+- [ ] `ConnectionStrings:BlobStorage` 帶 `AccountKey`；後台「網站設定」建一份備份並下載成功；
+      `stvicroundprod` 加上 `backups/` 的 30 天 lifecycle 規則（見「資料備份」）。
 
 - [ ] DNS `www.vicround.com` → SWA custom domain; SWA-managed TLS validated; apex redirect set.
 - [ ] Every legacy `*.html` / `/store/*` URL 301s to its `/{locale}/...` equivalent (verify

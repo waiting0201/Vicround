@@ -6,7 +6,7 @@ namespace VicRound.Api.Common;
 /// <summary>
 /// 角色 → 權限碼。
 /// <para>
-/// <b>Token 只帶角色，不帶 81 個權限碼</b>——展開放在伺服器端，token 才不會為了權限清單
+/// <b>Token 只帶角色，不帶 80 個權限碼</b>——展開放在伺服器端，token 才不會為了權限清單
 /// 膨脹成好幾 KB，而且改權限不必等所有人重新登入。
 /// </para>
 /// <para>
@@ -16,8 +16,11 @@ namespace VicRound.Api.Common;
 /// </summary>
 public static class AdminPermissions
 {
-    /// <summary>Editor 碰不到的單元；其餘一律可讀可寫。</summary>
-    private static readonly string[] AdminOnlyResources = ["users", "redirects", "business-domains"];
+    /// <summary>
+    /// Editor 碰不到的單元；其餘一律可讀可寫。<c>settings</c>（資料備份）的 zip 內含會員個資與
+    /// 密碼雜湊，非超管連清單都不能看。
+    /// </summary>
+    private static readonly string[] AdminOnlyResources = ["users", "redirects", "business-domains", "settings"];
 
     private static readonly string[] All = typeof(PermissionCodes)
         .GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)

@@ -185,6 +185,12 @@ M365／自架主機）+ 三個 notifier —— `EmailMemberNotifier`（驗證、
 以 **Email** 為鍵擋「拿別人的信箱來洗」，兩個鍵缺一不可——換 IP 就繞過前者。
 登入只以 IP 為鍵：以 Email 計數等於給攻擊者一個把人鎖在門外的開關。
 
+**資料備份走背景工作**（2026-12-18）：後台「網站設定」（只給 Admin，權限碼 `settings.*`）按下去只寫
+`backups/jobs/{id}.json`，由 `BackupFunction`（Timer，每分鐘）打包成 zip 串流進私有容器 `backups`。
+**不要在 HTTP 請求裡組 zip**（約 230 秒就斷），**不要改用 QueueTrigger**（Storage.Queues 擴充套件會讓
+host 起不來）。表清單取自 EF 模型，新增的表自動納入；新增上傳容器時要加進 `BackupContainers.Sources`。
+`settings` 有權限碼、沒有 CRUD 單元——列在 `PermissionCodes.NonResourceUnits` 與 `menu.ts` 的 `STANDALONE_TYPES`。
+
 進度明細見 [STATUS.md](STATUS.md)。
 
 **文案全部來自 Content API**（2026-09-08 起）：頁面拿 `/v1/pages/{slug}` 的 banner、CTA 與版塊，

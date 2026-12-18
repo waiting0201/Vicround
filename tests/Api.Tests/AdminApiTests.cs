@@ -58,7 +58,7 @@ public class AdminApiTests
         var orphans = PermissionCodeValues
             .Select(code => code[..code.LastIndexOf('.')])
             .Distinct()
-            .Where(slug => !slugs.Contains(slug))
+            .Where(slug => !slugs.Contains(slug) && !PermissionCodes.NonResourceUnits.Contains(slug))
             .ToList();
 
         Assert.Empty(orphans);

@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
 import {
+  createBackup,
   createItem,
   deleteItem,
   fetchMe,
   getItem,
+  listBackups,
   listItems,
   publish,
   reorder,
@@ -12,6 +14,7 @@ import {
   unpublish,
   updateItem,
   type AdminRow,
+  type BackupJob,
   type ListParams,
   type Paged,
 } from './api';
@@ -35,6 +38,7 @@ export const keys = {
   list: (type: string, params: ListParams) => [type, 'list', params] as const,
   item: (type: string, id: string) => [type, 'item', id] as const,
   me: ['auth', 'me'] as const,
+  backups: ['settings', 'backups'] as const,
 };
 
 export function useList(
@@ -141,5 +145,25 @@ export function useAction(type: string) {
       method?: 'POST' | 'PUT';
     }) => runAction(type, id, action, data ?? {}, method),
     onSuccess: invalidate,
+  });
+}
+
+/** 有工作在排隊或產生中時才每 3 秒輪詢；都結束了就停，不讓一個開著的分頁一直打 API。 */
+export function useBackups(enabled = true) {
+  return useQuery<BackupJob[]>({
+    queryKey: keys.backups,
+    queryFn: listBackups,
+    enabled,
+    refetchInterval: (query) =>
+      query.state.data?.some((job) => job.status === 'queued' || job.status === 'running') ? 3000 : false,
+  });
+}
+
+export function useCreateBackup() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: createBackup,
+    // 409（別人剛好也按了）一樣重抓：清單上就會出現那一份進行中的工作，按鈕跟著停用。
+    onSettled: () => client.invalidateQueries({ queryKey: keys.backups }),
   });
 }

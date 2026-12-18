@@ -5,7 +5,7 @@
 > 分工：本檔記錄**狀態**；[CLAUDE.md](CLAUDE.md) 記錄**慣例與檢索地圖**；
 > [docs/](docs/) 記錄各子系統的**設計**。三份不要互相抄，各司其職。
 
-**最後更新**：2026-12-14
+**最後更新**：2026-12-18
 
 ---
 
@@ -85,6 +85,15 @@ mockup 新增 `product-detail.dc.html`（6 個產品可切換），三個產品�
   主圖 → 標題 → 日期／分類 → 導言 →（作者）→ 內文。`/insights`、`/blog`：側欄在左、頂端切齊主圖，**延伸閱讀移到
   目錄下方**（最多 3 篇，縮圖＋標題，底部那區拿掉）；< 1024px 側欄目錄改右側中間浮動圓鈕＋右側滑出抽屜
   （`ArticleTocDrawer`），延伸閱讀排到內文後。`/news` 只換主圖位置，展會資訊側欄仍在右、「更多新聞」仍在底部。
+
+**後台「網站設定」→ 資料備份**（2026-12-18，**尚未上正式站**）：只有 Admin 看得到。按「建立備份」只排隊，
+`BackupFunction`（Timer，每分鐘）在背景把整個資料庫（每張表一個 JSON，含 migration 歷史）與 `public-media`、
+`member-documents` 的原檔串流打包進私有容器 `backups`，完成後以 15 分鐘 SAS 直接從 Blob 下載；只留最近 5 份。
+只做匯出、不做還原。已在本機獨立的測試資料庫與 Azurite 上逐項驗收（queued→done、下載標頭與檔名、manifest
+80 張表筆數與 `COUNT(*)` 全數一致、圖片／PDF 逐位元組相同、409／401／Editor 403、竄改 SAS 403、第 6 份起
+刪最舊並連 zip 刪除、逾時 2 小時不擋下一次、快照與非快照兩條路徑）。規格見
+[docs/cms-api.md](docs/cms-api.md)。上線：部署 API 與後台；確認 `ConnectionStrings:BlobStorage` 帶 `AccountKey`，
+並為 `backups/` 加 30 天 lifecycle 規則（[docs/azure-deployment.md](docs/azure-deployment.md)「資料備份」）。
 
 **前台會員區已整段隱藏**（2026-09-15）：環境變數 `NEXT_PUBLIC_MEMBERS_ENABLED`（repo 變數 `MEMBERS_ENABLED`，`apps/web/lib/features.ts`，
 **預設關閉**）——Header 的會員鈕不渲染、`llms.txt` 不提會員區、需要登入的下載改指向聯絡我們，
@@ -284,7 +293,7 @@ apps/web/
 | 登入頁 | 🟡 | 版面完成；access token 只放記憶體、refresh 靠 httpOnly cookie（**需後端配合 `Set-Cookie`**） |
 | UI 元件庫 | ✅ | `src/ui/` 24 支（Button／Table／Drawer／Dialog／Toast／Tabs／Field…）＋內嵌 SVG 圖示，零新增套件 |
 | 資料字典 | ✅ | `src/lib/resources.ts`：27 個實體的列表欄位與表單欄位，並區分**不分語系／分語系**兩層 |
-| 實際畫面 | ✅ | **27 個全部實作**，見下表 |
+| 實際畫面 | ✅ | **27 個全部實作**，見下表；另有不屬於 CRUD 單元的「網站設定」（`/settings`，只給 Admin，目前只有資料備份，2026-12-18） |
 | 開發用假 API | ✅ | `src/lib/mock.ts`：路徑形狀與 Admin API 契約一致，後端上線設 `VITE_ADMIN_MOCK=0` 即切換 |
 | 接真的 Admin API | ✅ | 設 `VITE_ADMIN_MOCK=0` 打本機 `fn-admin`，27 個畫面逐一走過（2026-09-15） |
 
@@ -299,6 +308,7 @@ apps/web/
 | 收件匣 | contact-inquiries | `InquiriesScreen` + `InquiryDetail` |
 | 看板 | sample-requests | `SampleRequestsScreen` + `SampleRequestDetail`（只列合法的下一個狀態，不做拖曳） |
 | 轉址 | redirects | `RedirectsScreen`（存檔前先算轉址鏈與環，鏈會自動壓平成最終目標） |
+| 網站設定（非 CRUD） | settings | `SettingsScreen` + `BackupCard`（資料備份；進行中每 3 秒輪詢，結束即停） |
 
 ### 瀏覽器驗收（2026-09-15）
 
@@ -347,7 +357,8 @@ mediaList／子表（關聯產業原樣存檔不會被清掉）。
 | 項目 | 狀態 | 說明 |
 | --- | --- | --- |
 | `Api/` 專案 | ✅ | `VicRound.slnx`：`Api/VicRound.Api.csproj` + `tests/Api.Tests`；namespace `VicRound.Api` |
-| Router 與授權 | ✅ | `RouterFunction` catch-all + `AppRouter` 三張表：公開白名單（未登記 404）、會員 JWT（強制 no-store）、後台 81 個權限碼（**預設拒絕**，未登記 403） |
+| Router 與授權 | ✅ | `RouterFunction` catch-all + `AppRouter` 三張表：公開白名單（未登記 404）、會員 JWT（強制 no-store）、後台 80 個權限碼（**預設拒絕**，未登記 403） |
+| 背景工作 | ✅ | `BackupFunction`（Timer `0 */1 * * * *`）：資料備份，`RouterFunction` 之外唯一的 Function；`host.json` 的 `functionTimeout` 為 1 小時（2026-12-18） |
 | 回應信封 / 例外 | ✅ | `ApiResponse<T>` + `ErrorCodes` + `AppException`；`ExceptionMiddleware` 把 SQL 約束違反轉成 409 而非 500 |
 | JWT | ✅ | `JwtService`（HS256、雙 issuer/audience/金鑰）；後台與會員的登入／換發端點都已上線 |
 | EF Core 模型 | ✅ | 14 個功能單元 → **81 張表**，schema 權威為 `Api/Data/Migrations/` |
@@ -355,7 +366,7 @@ mediaList／子表（關聯產業原樣存檔不會被清掉）。
 | 三層 seeder / 匯入 | ✅ | A 層 `HasData`、B 層 `BootstrapSeeder`、C 層 `ContentImportSeeder` 與 `LegacyImportSeeder`，全部冪等 |
 | **Content API** `/api/v1/**` | ✅ | **21 支已上線並實跑驗證**（下表）。中英雙語、分頁、快取標頭、404/400 錯誤碼皆已驗；reference block 由後端解析成強型別資料；`GET /v1/search` 是 §19.5 的 Phase 1（`LIKE` 掃七張翻譯表，跳脫萬用字元） |
 | Account API `/api/v1/account/**` | ✅ | 16 支端點上線（`AccountAuthService` + 三支 handler）；登入前的 8 支在 Router 白名單裡跳過 token 檢查，其餘一律驗 member token 並 `no-store`。**寄信已接**（`IMemberNotifier` / `ISampleRequestNotifier` 走 SMTP），會寄信的端點與登入都有限流 |
-| **Admin API** `/api/admin/**` | ✅ | 登入（**帳號 `Username`，不是 Email**；access 15 分鐘 + httpOnly refresh、重放偵測、鎖定）、27 個單元的 CRUD（登記表驅動）、改 slug 寫 301／刪除寫 410（真刪，被參照時回 409）、發布打 revalidate webhook、媒體上傳、會員與樣品申請的狀態機。後台「使用者」單元可直接設定／重設密碼（新帳號必填，至少 6 字元，下限在 `Api/Common/AdminPasswords.cs`） |
+| **Admin API** `/api/admin/**` | ✅ | 登入（**帳號 `Username`，不是 Email**；access 15 分鐘 + httpOnly refresh、重放偵測、鎖定）、27 個單元的 CRUD（登記表驅動）、改 slug 寫 301／刪除寫 410（真刪，被參照時回 409）、發布打 revalidate webhook、媒體上傳、會員與樣品申請的狀態機、資料備份（`/admin/settings/backups`，只給 Admin）。後台「使用者」單元可直接設定／重設密碼（新帳號必填，至少 6 字元，下限在 `Api/Common/AdminPasswords.cs`） |
 | CI | ✅ | `.github/workflows/api.yml`：建置（0 warning 閘）、106 項測試、publish、檢查產物不含 `local.settings.json`、檢查 migration 與模型同步 |
 | 部署 | ✅ | `api.yml`：建置→測試→套 migration（臨時放行 runner IP）→部署→實打 health；`web.yml`：後台 SPA 先建→自建 standalone（`pack-standalone` 壓平＋`check-size` 250MB 閘）→`skip_app_build` 上傳→實打 `/en`、樣式表與 `/admin/` |
 | Azure 資源 | ✅ | 見 [docs/azure-deployment.md](docs/azure-deployment.md) 的「已建立的資源」 |

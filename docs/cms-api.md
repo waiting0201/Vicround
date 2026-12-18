@@ -270,8 +270,8 @@ GET    /api/admin/auth/me                ✅
 下限在 `Api/Common/AdminPasswords.cs`），
 編輯時留空表示不變更、填了就等於替對方重設密碼並輪替 `SecurityStamp`。
 
-**權限**：token 只帶角色，81 個權限碼在伺服器端展開（`Api/Common/AdminPermissions.cs`）——
-`Admin` 是超級使用者，`Editor` 除了 `users` / `redirects` / `business-domains`
+**權限**：token 只帶角色，80 個權限碼在伺服器端展開（`Api/Common/AdminPermissions.cs`）——
+`Admin` 是超級使用者，`Editor` 除了 `users` / `redirects` / `business-domains` / `settings`
 之外都可讀寫。塞進 token 會讓它膨脹好幾 KB，而且改權限得等所有人重新登入。
 
 All other `/api/admin/**` calls require `Authorization: Bearer <accessToken>`; `fn-admin`
@@ -334,6 +334,40 @@ PUT    /api/admin/sample-requests/{id}/status      ✅ 含 carrier / trackingNum
 > `artifacts/legacy-urls.json`）都不在版控，Functions 在雲端讀不到；而 241 條 301 已經在
 > 正式庫裡，之後要重跑就用本機 CLI（`dotnet $VR import-legacy`）對目標 DB 跑一次。
 > 個別轉址在後台的「轉址（301）」畫面改即可。
+
+### 網站設定 → 資料備份（2026-12-18）✅
+
+```
+GET    /api/admin/settings/backups              ✅ settings.view  清單（新到舊，最多 5 份＋進行中的那份）
+POST   /api/admin/settings/backups              ✅ settings.edit  排隊一份；已有 queued/running → 409 CONFLICT_STATE
+GET    /api/admin/settings/backups/{id}/link    ✅ settings.view  15 分鐘唯讀 SAS → { url, expiresAt }
+```
+
+- **只有 `Admin`**：`settings.*` 在 `AdminOnlyResources`，`Editor` 三支都是 `403`（連清單都不能看——
+  zip 內含會員個資與密碼雜湊）。`settings` 不是 CRUD 單元，路由表只登記 GET／POST，其餘方法照樣預設拒絕。
+- **POST 只排隊**：寫 `backups/jobs/{id}.json`（`status=queued`）就回來。`BackupFunction`（Timer，
+  `0 */1 * * * *`）每分鐘撿最早一份 queued 來跑，狀態 `queued → running → done | failed`。
+  不在 HTTP 請求裡組 zip：Functions 的 HTTP 約 230 秒就斷。
+- **一筆的形狀**：`{ id, status, createdAt, startedAt?, finishedAt?, createdByName?, sizeBytes?,
+  tableCount?, rowCount?, fileCount?, error? }`。Blob 路徑與操作者 Id 不外露。
+  queued／running 超過 2 小時的在回傳時標成 `failed`（「逾時未完成」），不會永遠擋住下一次。
+- **`{id}`** 先驗格式（32 位小寫 hex），不符、不存在或還沒完成一律 `404`。
+- **下載**：SAS 只給 `sp=r`、`StartsOn` 往前 5 分鐘、正式只允許 https，帶
+  `Content-Disposition: attachment; filename="vicround-backup-{台北時間 yyyyMMdd-HHmmss}.zip"`。
+  後台以 `<a href>` 讓瀏覽器直接從 Blob 下載，不經過 API。每次簽發都記一筆 Warning log
+  （操作者、IP），因為沒有操作紀錄表。
+- **zip 內容**（串流寫進私有容器 `backups/{yyyyMMdd-HHmmss}-{id}.zip`，不在記憶體組整包）：
+  - `db/{schema}.{table}.json`：每張表一個 JSON 陣列、全部欄位（含 `PasswordHash`）。表清單取自 EF 模型，
+    新增的表自動納入，另補 `__EFMigrationsHistory`。datetime 不帶時區、varbinary 為 base64。
+  - `blobs/{container}/{相對路徑}`：`public-media` 與 `member-documents` 的原檔（`BackupContainers.Sources`）。
+    圖片／PDF 等 `NoCompression`，JSON／SVG／文字 `Optimal`。
+  - `manifest.json`：產生時間、操作者、最新 MigrationId、`consistentSnapshot`、每張表筆數、
+    每個容器的檔案數／位元組數／列出後下載前就消失的檔案數。
+  - 資料庫開了 `ALLOW_SNAPSHOT_ISOLATION`（Azure SQL 預設開）就在同一個快照交易裡讀完所有表，
+    跨表外鍵對得上；沒開（本機 SQL Server 預設）就逐表讀，`consistentSnapshot: false`。
+- **失敗**：原因寫進狀態檔、刪掉半成品 zip、不往上拋（避免平台重試）。
+- **保留**：每次結束後只留最近 5 份已結束的（不論成敗），更舊的連同 zip 刪除。
+- **只做匯出，不做還原。**
 
 會員與樣品申請的動作走**狀態機**：不合法的轉移回 `409 CONFLICT_STATE`
 （例如已拒絕的會員不能直接停權、拒絕必須填理由）。前端的看板只列合法的下一步，
