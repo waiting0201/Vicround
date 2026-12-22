@@ -5,7 +5,7 @@
 > 分工：本檔記錄**狀態**；[CLAUDE.md](CLAUDE.md) 記錄**慣例與檢索地圖**；
 > [docs/](docs/) 記錄各子系統的**設計**。三份不要互相抄，各司其職。
 
-**最後更新**：2026-12-18
+**最後更新**：2026-12-22
 
 ---
 
@@ -95,6 +95,14 @@ mockup 新增 `product-detail.dc.html`（6 個產品可切換），三個產品�
 [docs/cms-api.md](docs/cms-api.md)。正式站（2026-12-18）：API 與後台已部署，`BackupFunction` 已註冊，
 `ConnectionStrings:BlobStorage` 帶 `AccountKey`，`stvicroundprod` 已建 `backups/` 的 30 天 lifecycle 規則
 （[docs/azure-deployment.md](docs/azure-deployment.md)「資料備份」）。**剩下**：管理員在正式站後台建一份備份並下載確認。
+
+**富文字欄位的 HTML 不再原樣顯示**（2026-12-22，**已上正式站**，純前台、不動資料庫）：後台 `type: 'html'` 的欄位
+一經編輯器存檔就變成 HTML，產品詳情頁卻把「產品說明」當純文字塞進 `<p>`，頁面上直接看到 `<p>…</p>`。
+新增 `components/RichText.tsx`：HTML 照 HTML 渲染（補站內連結語系前綴），匯入的純文字照換行分段，樣式為
+`globals.css` 的 `.vr-richtext`。FAQ 答案有同樣的潛在問題，一併改用；產品 JSON-LD 的 description 與站內搜尋摘要
+改用 `lib/html.ts` 的 `htmlToText`。正式站驗收：客戶回報的 11 頁（七彩電競、馬卡龍、人體工學省電滑鼠墊、毛氈省電桌墊
+中英，支架平板包、拼音骨、三角盾、藝術家吸音板中文）全數不再露出標籤、JSON-LD 為純文字；FAQ 中英各 57 題正常。
+**FAQ 尚無在後台存過的答案**，HTML 這條路待第一次有人編輯 FAQ 後再開該題確認。
 
 **前台會員區已整段隱藏**（2026-09-15）：環境變數 `NEXT_PUBLIC_MEMBERS_ENABLED`（repo 變數 `MEMBERS_ENABLED`，`apps/web/lib/features.ts`，
 **預設關閉**）——Header 的會員鈕不渲染、`llms.txt` 不提會員區、需要登入的下載改指向聯絡我們，
@@ -270,8 +278,8 @@ apps/web/
 ├── app/[locale]/…      33 條路由（確認稿 19 + 功能頁 14）
 ├── app/ds/             客戶確認的設計 token（生成物，勿手改）
 ├── app/fonts.css       自架字型宣告（生成物，勿手改）
-├── components/         29 支：Header/Footer/PageBanner/PageCTA/FaqAccordion/MemberAuthForms…
-├── lib/                16 支：seo / schema / hreflang / api / content-api / account-client…
+├── components/         35 支：Header/Footer/PageBanner/PageCTA/FaqAccordion/MemberAuthForms…
+├── lib/                17 支：seo / schema / hreflang / api / content-api / account-client…
 ├── messages/           UI 字串（en / zh-Hant）
 └── public/fonts/       116 個 woff2
 ```
