@@ -1327,3 +1327,47 @@ button:focus-visible > .vr-yt-play {
     padding-bottom: 72px;
   }
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   短篇富文字（`.vr-richtext`，components/RichText.tsx）
+
+   產品說明、FAQ 答案這類後台以編輯器填寫的欄位。字型與顏色由外層 inline style 決定，
+   這裡只管標籤本身：段落間距、清單縮排、連結與粗體。
+   ────────────────────────────────────────────────────────────────────────── */
+.vr-richtext > * {
+  margin: 0;
+}
+
+.vr-richtext > * + * {
+  margin-top: var(--vr-richtext-gap, 1em);
+}
+
+.vr-richtext p,
+.vr-richtext li {
+  font: inherit;
+  color: inherit;
+}
+
+.vr-richtext ul,
+.vr-richtext ol {
+  padding-left: 1.4em;
+}
+
+.vr-richtext ul { list-style: disc; }
+.vr-richtext ol { list-style: decimal; }
+
+.vr-richtext li + li {
+  margin-top: 0.4em;
+}
+
+.vr-richtext strong,
+.vr-richtext b {
+  font-weight: 600;
+  color: var(--page-fg);
+}
+
+.vr-richtext a {
+  color: #6436ef;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

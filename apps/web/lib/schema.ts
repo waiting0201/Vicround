@@ -1,5 +1,6 @@
 import { absoluteUrl, BRAND_LOGO_URL, LEGAL_NAME, SITE_NAME, SITE_URL, toAbsolute } from './site';
 import type { Locale } from './locale';
+import { htmlToText } from './html';
 
 /**
  * JSON-LD 結構化資料（docs/sitemap.md「JSON-LD structured data」）。
@@ -152,7 +153,8 @@ export function productSchema(
     name: product.name,
     url: absoluteUrl(locale, path),
     ...(product.code ? { sku: product.code } : {}),
-    ...(product.description ? { description: product.description } : {}),
+    // 產品說明在後台是富文字，JSON-LD 只收純文字。
+    ...(product.description ? { description: htmlToText(product.description) } : {}),
     ...(product.image ? { image: toAbsolute(product.image) } : {}),
     ...(product.category ? { category: product.category.name } : {}),
     brand: { '@type': 'Brand', name: SITE_NAME },

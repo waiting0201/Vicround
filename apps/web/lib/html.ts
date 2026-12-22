@@ -22,3 +22,35 @@ export function localizeHtml(locale: Locale, html: string | null): string | null
     return `href="/${locale}/${path}"`;
   });
 }
+
+/**
+ * 這段文字是不是後台編輯器產出的 HTML。
+ *
+ * <p>
+ * 同一個欄位會同時有兩種資料：匯入進來的是純文字（以換行分段），在後台編輯器存過一次的
+ * 就變成 HTML。只認區塊／行內的常見標籤，避免把內文裡的 `a < b` 誤判成 HTML。
+ * </p>
+ */
+export function isHtml(value: string): boolean {
+  return /<\/?(p|br|div|ul|ol|li|h[1-6]|strong|b|em|i|u|s|a|blockquote|span|table)\b[^>]*>/i.test(value);
+}
+
+/** 拔掉標籤、還原實體 —— 給 JSON-LD 與搜尋摘要這類只吃純文字的地方。 */
+export function htmlToText(value: string | null | undefined): string | null {
+  if (!value) return value ?? null;
+  if (!isHtml(value)) return value;
+
+  return value
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+}

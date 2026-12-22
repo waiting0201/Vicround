@@ -5,6 +5,7 @@ import { PageBanner } from '@/components/PageBanner';
 import { PageShell } from '@/components/PageShell';
 import { Container } from '@/components/sections';
 import { getFaq, getPage, requirePage } from '@/lib/content-api';
+import { localizeHtml } from '@/lib/html';
 import { translator } from '@/lib/i18n';
 import { requireLocale } from '@/lib/locale';
 import { localeHref } from '@/lib/nav';
@@ -43,7 +44,7 @@ export default async function FaqPage({ params }: Params) {
       id: item.slug,
       category: category.slug,
       question: item.question ?? '',
-      answer: item.answer ?? '',
+      answer: localizeHtml(locale, item.answer ?? '') ?? '',
       href: item.linkPath ? localeHref(locale, item.linkPath) : null,
       linkLabel: item.linkLabel,
     })),

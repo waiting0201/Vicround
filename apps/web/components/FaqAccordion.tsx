@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { RichText } from './RichText';
 
 /**
  * FAQ 分類軌 + 折疊清單 —— 逐項對照 `mockup/Rounded Design/faq.dc.html`。
@@ -151,25 +152,17 @@ export function FaqAccordion({
               {/* 收合時用 hidden 而不是不渲染 —— 答案要留在 HTML 裡給爬蟲與 AI 引擎 */}
               <div hidden={!isOpen(item.id)} style={{ padding: '0 0 24px' }}>
                 {/*
-                  編輯者在 CMS 用換行分段（來源 FAQ 有近七成是多段落）。HTML 會把
-                  換行吃掉，所以在這裡拆成一段一個 <p>，而不是丟一坨文字給讀者。
+                  答案可能是純文字（匯入，以換行分段）或後台編輯器存過的 HTML，RichText 兩種都認。
+                  站內連結的語系前綴已在 server 端補好（見 faq/page.tsx）。
                 */}
-                {item.answer
-                  .split(/\n+/)
-                  .map((paragraph) => paragraph.trim())
-                  .filter(Boolean)
-                  .map((paragraph, index) => (
-                    <p
-                      key={index}
-                      style={{
-                        margin: index === 0 ? 0 : '14px 0 0',
-                        font: "400 0.9375rem/1.75 'Geologica', 'GenYoGothic TW', sans-serif",
-                        color: 'var(--page-muted)',
-                      }}
-                    >
-                      {paragraph}
-                    </p>
-                  ))}
+                <RichText
+                  value={item.answer}
+                  gap={14}
+                  style={{
+                    font: "400 0.9375rem/1.75 'Geologica', 'GenYoGothic TW', sans-serif",
+                    color: 'var(--page-muted)',
+                  }}
+                />
                 {item.href && item.linkLabel ? (
                   <Link
                     href={item.href}

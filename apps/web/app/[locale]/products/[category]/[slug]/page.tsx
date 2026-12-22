@@ -19,6 +19,7 @@ import { localeHref } from '@/lib/nav';
 import { CATEGORY_CIS_COLOR, categoryImage } from '@/lib/page-assets';
 import { ROUTES } from '@/lib/routes';
 import { breadcrumbSchema, productSchema, type ProductSchemaInput } from '@/lib/schema';
+import { RichText } from '@/components/RichText';
 import { pageMetadata } from '@/lib/seo';
 
 /**
@@ -413,7 +414,7 @@ export default async function ProductPage({ params }: Params) {
                 {data.brand ? <span style={monoLabel}>{data.brand}</span> : null}
               </div>
               <h2 style={{ ...sectionTitleStyle, maxWidth: 480 }}>{t('product.about')}</h2>
-              {data.description ? <p style={bodyCopy}>{data.description}</p> : null}
+              <RichText value={data.description} locale={locale} style={bodyCopy} />
 
               {/* 應用場景：確認稿 news-article 的引言方塊語彙（淺紫底 + 左側色條）。 */}
               {data.applicationNote ? (

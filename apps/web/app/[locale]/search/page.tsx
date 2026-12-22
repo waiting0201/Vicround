@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { PageShell } from '@/components/PageShell';
 import { Container } from '@/components/sections';
 import { getSearch } from '@/lib/content-api';
+import { htmlToText } from '@/lib/html';
 import { translator } from '@/lib/i18n';
 import { requireLocale } from '@/lib/locale';
 import { localeHref } from '@/lib/nav';
@@ -182,7 +183,7 @@ export default async function SearchPage({ params, searchParams }: Params) {
                             color: 'var(--page-muted)',
                           }}
                         >
-                          {result.summary}
+                          {htmlToText(result.summary)}
                         </p>
                       )}
                     </Link>
