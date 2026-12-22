@@ -184,7 +184,24 @@ export function useEntityDraft(resource: ResourceDef, row?: AdminRow): EntityDra
     createdId.current = row?.id;
   }, [row]);
 
-  useEffect(load, [load]);
+  /**
+   * 存檔進行中不重載。存檔是「先 PUT 基底、再逐語系 PUT 翻譯」，而每一步成功都會讓查詢失效、
+   * 重抓這一筆：基底存完的那次重抓（子項整組換掉，id 都變了，row 一定是新物件）會在翻譯還沒送出前
+   * 觸發 `load`，把草稿洗回資料庫的舊翻譯、清掉 `touchedCultures`——翻譯就這樣沒送出去，
+   * 畫面上看起來是「按了儲存又跳回原本的文字」。存完再用最新的 row 重載一次。
+   */
+  const savingRef = useRef(false);
+  const reloadAfterSave = useRef(false);
+  const latestLoad = useRef(load);
+  latestLoad.current = load;
+
+  useEffect(() => {
+    if (savingRef.current) {
+      reloadAfterSave.current = true;
+      return;
+    }
+    load();
+  }, [load]);
 
   const setBase = useCallback((name: string, value: unknown) => {
     setBaseState((current) => ({ ...current, [name]: value }));
@@ -252,6 +269,11 @@ export function useEntityDraft(resource: ResourceDef, row?: AdminRow): EntityDra
     setErrors({});
     setSubmitError(null);
 
+    // 這一輪要送的語系先拍下來：之後每個 await 都可能讓畫面重繪，不能邊送邊讀 ref。
+    const cultures = [...touchedCultures.current];
+    savingRef.current = true;
+    reloadAfterSave.current = false;
+
     try {
       // 新增時若「基底列存好了、翻譯列失敗」，這一筆其實已經在資料庫裡了。記住後端配的 id，
       // 再按一次儲存才會是 PUT 同一筆，而不是 POST 出第二筆（然後撞 slug 唯一鍵）。
@@ -260,7 +282,7 @@ export function useEntityDraft(resource: ResourceDef, row?: AdminRow): EntityDra
       setUploading(true);
       const resolvedBase = await resolvePendingMedia(base);
       const resolvedTranslations: Record<string, Record<string, unknown>> = {};
-      for (const culture of touchedCultures.current) {
+      for (const culture of cultures) {
         resolvedTranslations[culture] = await resolvePendingMedia(translations[culture] ?? {});
       }
       setUploading(false);
@@ -273,14 +295,23 @@ export function useEntityDraft(resource: ResourceDef, row?: AdminRow): EntityDra
       if (!id) throw new Error('後端沒有回傳這筆資料的 id。');
       if (!row?.id) createdId.current = id;
 
-      for (const culture of touchedCultures.current) {
+      for (const culture of cultures) {
         await saveTranslation.mutateAsync({ id, culture, data: resolvedTranslations[culture] ?? {} });
+        touchedCultures.current.delete(culture);
       }
 
+      savingRef.current = false;
       touchedCultures.current = new Set();
       setDirty(false);
+      if (reloadAfterSave.current) {
+        reloadAfterSave.current = false;
+        latestLoad.current();
+      }
       return { ok: true, id };
     } catch (error) {
+      // 失敗時不重載：草稿留著編輯者改的內容，再按一次儲存就好。
+      savingRef.current = false;
+      reloadAfterSave.current = false;
       setUploading(false);
       const notice = describeError(error, '儲存失敗');
       setSubmitError(notice);
